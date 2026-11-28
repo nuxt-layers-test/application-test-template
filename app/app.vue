@@ -4,7 +4,7 @@
   <div v-else class="test-shell bg-fill-floor-default text-pen-floor-default">
     <aside id="test-navigation" class="test-sidebar gap-step-md p-step-md border-edge-base-default bg-fill-base-default text-pen-base-default" :class="{ 'test-sidebar--collapsed': collapsed, 'test-sidebar--open': mobileOpen }" aria-label="Test application navigation">
       <div class="test-brand gap-step-xs">
-        <NuxtLink to="/" class="test-brand__title gap-step-xs" @click="mobileOpen = false">
+        <NuxtLink to="/" aria-label="Nuxt Layers Test home" class="test-brand__title gap-step-xs" @click="mobileOpen = false">
           <TestBrand :show-name="!collapsed || mobileOpen" compact />
         </NuxtLink>
         <button class="test-icon-button rounded-control px-step-xs py-step-2xs test-sidebar__collapse border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" type="button" :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!collapsed" @click="collapsed = !collapsed">
@@ -13,7 +13,7 @@
         <button class="test-icon-button rounded-control px-step-xs py-step-2xs test-sidebar__close border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" type="button" aria-label="Close navigation" @click="mobileOpen = false">×</button>
       </div>
       <nav class="test-nav gap-step-2xs" aria-label="Capability navigation">
-        <NuxtLink to="/admin" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" exact-active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
+        <NuxtLink to="/admin" aria-label="Dashboard" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" exact-active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
           <span aria-hidden="true">⌂</span><span v-if="!collapsed || mobileOpen">Dashboard</span>
         </NuxtLink>
         <div class="test-nav__section">
@@ -21,8 +21,8 @@
             <span aria-hidden="true">▦</span><span v-if="!collapsed || mobileOpen">Capabilities</span><span v-if="!collapsed || mobileOpen" aria-hidden="true">{{ capabilitiesOpen ? '⌄' : '›' }}</span>
           </button>
           <div v-if="capabilitiesOpen" id="test-capability-links">
-            <NuxtLink to="/theme-manager" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
-              <img v-if="!themeManagerLogoFailed" src="/theme-manager-logo.png" alt="" class="size-6 shrink-0 rounded-control object-contain" @error="themeManagerLogoFailed = true" /><span v-else aria-hidden="true">◈</span><span v-if="!collapsed || mobileOpen">Theme Manager</span>
+            <NuxtLink v-for="capability in capabilities" :key="capability.path" :to="capability.path" :aria-label="capability.name" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :class="{'test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected': route.path===capability.path || route.path.startsWith(capability.path+'/')}" @click="mobileOpen = false">
+              <img v-if="!failedLogos[capability.path]" :src="capability.logo" alt="" class="size-6 shrink-0 rounded-control object-contain" @error="failedLogos[capability.path]=true" /><span v-else class="size-6 shrink-0" aria-hidden="true">◈</span><span v-if="!collapsed || mobileOpen">{{ capability.name }}</span>
             </NuxtLink>
           </div>
         </div>
@@ -33,10 +33,10 @@
     <div class="test-content">
       <header class="test-header gap-step-sm px-step-lg border-edge-base-default bg-fill-base-default text-pen-base-default">
         <button type="button" class="test-icon-button rounded-control px-step-xs py-step-2xs test-mobile-toggle border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" aria-label="Open navigation" aria-controls="test-navigation" :aria-expanded="mobileOpen" @click="mobileOpen = true">☰</button>
-        <NuxtLink to="/" class="flex min-w-0 items-center gap-step-sm text-pen-base-default no-underline focus-visible:outline-focus focus-visible:outline-edge-base-focus">
+        <NuxtLink to="/" aria-label="Nuxt Layers Test home" class="flex min-w-0 items-center gap-step-sm text-pen-base-default no-underline focus-visible:outline-focus focus-visible:outline-edge-base-focus">
           <TestBrand class="test-toolbar-brand" compact />
         </NuxtLink>
-        <NuxtLink to="/admin" class="hidden rounded-control px-step-xs py-step-2xs text-caption text-pen-link-default hover:bg-fill-link-hover hover:text-pen-link-hover focus-visible:outline-focus focus-visible:outline-edge-link-focus sm:inline">Test dashboard</NuxtLink>
+        <NuxtLink to="/admin" class="hidden rounded-control border border-edge-primary-default bg-fill-primary-default px-step-sm py-step-xs text-body text-pen-primary-default hover:bg-fill-primary-hover hover:text-pen-primary-hover hover:border-edge-primary-hover focus-visible:outline-focus focus-visible:outline-edge-primary-focus sm:inline-flex">Test dashboard</NuxtLink>
         <div class="ml-auto flex flex-wrap items-center justify-end gap-step-sm">
           <TestAppearanceMenu />
           <div class="flex items-center gap-step-xs rounded-control border border-edge-base-default bg-fill-base-default px-step-sm py-step-xs text-caption text-pen-muted-default" role="status" aria-label="Authentication status">
@@ -57,7 +57,8 @@ const route = useRoute()
 const collapsed = ref(false)
 const mobileOpen = ref(false)
 const capabilitiesOpen = ref(true)
-const themeManagerLogoFailed = ref(false)
+const capabilities = useTestCapabilities()
+const failedLogos = reactive<Record<string,boolean>>({})
 </script>
 
 <style>

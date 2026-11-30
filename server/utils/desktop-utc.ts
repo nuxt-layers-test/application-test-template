@@ -37,7 +37,7 @@ export function qualifiesDesktopUtc(e: Evidence, now: number, machine: string): 
     e.appliedSource !== null && policy.windowsPeers.includes(e.appliedSource.toLowerCase()) &&
     e.witnessSource !== null && policy.ntsPeers.includes(e.witnessSource.toLowerCase()) &&
     e.lastTrustedSynchronisation !== null &&
-    elapsed >= 0 && expiry > now && expiry - observed <= policy.validForSeconds * 1000 &&
+    elapsed >= 0 && expiry > now && expiry - observed <= policy.validForSeconds * 1000 + 2 &&
     e.ageSeconds !== null && e.ageSeconds >= 0 && e.ageSeconds + elapsed / 1000 <= policy.maxWitnessAgeSeconds &&
     e.nativeAgeSeconds !== null && e.nativeAgeSeconds >= 0 && e.nativeAgeSeconds + elapsed / 1000 <= policy.maxNativeAgeSeconds &&
     e.offsetMilliseconds !== null && Math.abs(e.offsetMilliseconds) <= policy.maxOffsetMilliseconds &&

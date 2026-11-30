@@ -73,11 +73,12 @@ From this repository, refresh the lockfile locally, typecheck, migrate with the 
 pnpm install --no-frozen-lockfile
 pnpm typecheck
 pnpm db:migrate
-$env:APPLICATION_TEST_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
+Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue
+pnpm dev:session
 pnpm dev
 ```
 
-In a second terminal set the same token privately, then `pnpm dev:browser alice` (installed Microsoft Edge). Use bob for independent approval, reader and outsider for denial checks. No real sign-in or IAM assurance is asserted; the synthetic session is restricted to loopback, and unauthenticated browser requests cannot manage Configuration. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
+In a second terminal clear any old shell override (`Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue`), then run `pnpm dev:browser alice` (installed Microsoft Edge). Both commands load the same Git-ignored .env.application-test file created by dev:session. Keep it private in your local user-controlled checkout; stop the server and remove the file to rotate the token. Use bob for independent approval, reader and outsider for denial checks. No real sign-in or IAM assurance is asserted; the synthetic session is restricted to loopback, and unauthenticated browser requests cannot manage Configuration. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
 
 From the administration dashboard open Configuration, search for `clock.time-zone`, set `Europe/London`, save, and verify the applied history and Clock page after refresh and host/backend restart. Test all six preference keys, invalid patterns/zones, group denial and the signed-out case. Only group/tenant/platform defaults are declared; personal preferences remain Profile-owned. UTC evidence uses the protected ProgramData publisher file; missing, stale or degraded evidence is not trusted. Clock samples remain labelled unverified: publisher evidence does not itself grant authority to a protected domain operation. Check UTC-01 and APP-03 with the Infrastructure verifiers, and DB-01 with the actual owner, including recovery. Run `pnpm build` and check light/dark and keyboard presentation locally. Commit the generated lockfile before approval.
 
@@ -85,7 +86,7 @@ From the administration dashboard open Configuration, search for `clock.time-zon
 
 The Clock diagnostics still displays an unverified server clock independently of the required UTC endpoint. The latter consumes the protected read-only Infrastructure file and the reviewed desktop UTC v2 policy snapshot (Infrastructure a9880ab); it validates the local machine, policy revision, configured peers, authentication, freshness and published quality bounds. The snapshot is a consumer compatibility boundary: reconcile with Infrastructure before adopting a newer policy revision. A required reading uses Clock's explicit required provider, and returns HTTP 503 without a timestamp when evidence is missing, stale or fails any check. Its qualification is local desktop-policy assurance, not a business-domain authorisation or proof of production time accuracy.
 
-After persisting Europe/London in the fixture group via Configuration's Settings GUI, use a second terminal with the same local token:
+After persisting Europe/London in the fixture group via Configuration's Settings GUI, use a second terminal with the same local session file (clear any old environment override first):
 
 ```powershell
 pnpm test:utc

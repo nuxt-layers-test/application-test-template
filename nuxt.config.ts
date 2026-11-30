@@ -8,5 +8,16 @@ export default defineNuxtConfig({
   configuration: { signIn: '/admin' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
   routeRules: { '/configuration': { ssr: false }, '/configuration/**': { ssr: false } },
+  // Translate Nuxt's legacy Vite CSS sourcemap setting before Vite resolves it.
+  hooks: {
+    'vite:extend'({ config }) {
+      const legacy = config.css?.devSourcemap
+      if (legacy === undefined || !config.css) return
+      delete config.css.devSourcemap
+      const dev = config.dev ??= {}
+      const previous = (dev as { sourcemap?: boolean | { js?: boolean, css?: boolean } }).sourcemap
+      Object.assign(dev, { sourcemap: typeof previous === 'boolean' ? { js: previous, css: previous } : { ...previous, css: previous?.css ?? legacy } })
+    },
+  },
   runtimeConfig: { themeManager: { mode: 'test' } },
 })

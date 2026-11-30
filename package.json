@@ -41,15 +41,16 @@
   },
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --host 127.0.0.1 --port 3109",
+    "dev": "nuxt dev --dotenv .env.application-test --host 127.0.0.1 --port 3109",
     "generate": "nuxt generate",
     "preview": "nuxt preview --host 127.0.0.1 --port 3109",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "db:migrate": "tsx scripts/migrate.mjs",
-    "dev:browser": "node scripts/local-browser.mjs",
+    "dev:browser": "node --env-file=.env.application-test scripts/local-browser.mjs",
     "test:utc": "tsx --test tests/utc-assurance.test.ts",
-    "test:clock-integration": "node --test tests/clock-integration.test.mjs"
+    "test:clock-integration": "node --env-file=.env.application-test --test tests/clock-integration.test.mjs",
+    "dev:session": "node scripts/init-local-session.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",

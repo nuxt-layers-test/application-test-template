@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { request } from 'node:http'
 
 const origin = 'http://127.0.0.1:3109'
 const token = process.env.APPLICATION_TEST_TOKEN
@@ -46,10 +47,29 @@ test('required UTC endpoint either proves a current policy-qualified reading or 
   assert.equal((await get('/api/utc-evidence')).status, 401)
 })
 
+// Use the raw HTTP client for Host tests: fetch may normalise the Host
+// header to the URL authority before the request reaches Nitro.
+function rawHostStatus(host, extra = {}) {
+  return new Promise((resolve, reject) => {
+    const req = request(origin + '/api/utc-evidence', {
+      method: 'GET',
+      headers: { Host: host, 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice', ...extra },
+      signal: AbortSignal.timeout(10000),
+    }, response => {
+      response.resume()
+      response.once('end', () => resolve(response.statusCode))
+      response.once('error', reject)
+    })
+    req.once('error', reject)
+    req.end()
+  })
+}
+
 test('local session rejects wrong token and spoofed Host', async () => {
   const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice' }
   const badToken = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, 'x-configuration-test-token': '0'.repeat(64) }, signal: AbortSignal.timeout(10000) })
   assert.equal(badToken.status, 401)
-  const badHost = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, host: 'example.invalid:3109' }, signal: AbortSignal.timeout(10000) })
-  assert.equal(badHost.status, 401)
+  assert.equal(await rawHostStatus('127.0.0.1:3109'), 200, 'raw HTTP control')
+  assert.equal(await rawHostStatus('example.invalid:3109'), 401, 'foreign Host must be rejected')
+  assert.equal(await rawHostStatus('example.invalid:3109', { 'x-forwarded-host': '127.0.0.1:3109' }), 401, 'forwarded Host cannot override foreign Host')
 })

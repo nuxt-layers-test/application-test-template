@@ -8,9 +8,10 @@ export default defineNuxtConfig({
   configuration: { signIn: '/admin' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
   routeRules: { '/configuration': { ssr: false }, '/configuration/**': { ssr: false } },
-  // Translate Nuxt's legacy Vite CSS sourcemap setting before Vite resolves it.
+  // Nuxt 4.7.0 serial client/server builders add css.devSourcemap after vite:extend.
+  // Translate it in vite:extendConfig, before each final Vite configuration is resolved.
   hooks: {
-    'vite:extend'({ config }) {
+    'vite:extendConfig'(config) {
       const legacy = config.css?.devSourcemap
       if (legacy === undefined || !config.css) return
       delete config.css.devSourcemap

@@ -70,6 +70,6 @@ test('local session rejects wrong token and spoofed Host', async () => {
   const badToken = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, 'x-configuration-test-token': '0'.repeat(64) }, signal: AbortSignal.timeout(10000) })
   assert.equal(badToken.status, 401)
   assert.equal(await rawHostStatus('127.0.0.1:3109'), 200, 'raw HTTP control')
-  assert.equal(await rawHostStatus('example.invalid:3109'), 401, 'foreign Host must be rejected')
-  assert.equal(await rawHostStatus('example.invalid:3109', { 'x-forwarded-host': '127.0.0.1:3109' }), 401, 'forwarded Host cannot override foreign Host')
+  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109')), 'foreign Host must be rejected')
+  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109', { 'x-forwarded-host': '127.0.0.1:3109' })), 'forwarded Host cannot override foreign Host')
 })

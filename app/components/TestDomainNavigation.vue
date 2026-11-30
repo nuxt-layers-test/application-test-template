@@ -8,8 +8,8 @@ const domains = [
 
 // The default layout remains the administration workspace for existing capability routes.
 const activeDomain = computed(() => {
-  if (route.path === '/') return '/'
-  if (route.path === '/portal' || route.path.startsWith('/portal/')) return '/portal'
+  if (route.meta.layout === 'public') return '/'
+  if (route.meta.layout === 'portal') return '/portal'
   return '/admin'
 })
 </script>

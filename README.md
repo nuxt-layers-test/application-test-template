@@ -27,9 +27,11 @@ The local development server defaults to `http://localhost:3000`.
 
 ## Shared test application
 
-The template provides a themed application shell, a separate homepage at `/`, an admin/test dashboard at `/admin`, responsive collapsible navigation and Theme Manager in explicit local `test` mode. Derived test applications add capability-specific scenarios and navigation; they do not need to implement their own application shell.
+The template provides a themed application shell, three presentation environments (public homepage at `/`, user portal at `/portal`, administration dashboard at `/admin`), responsive collapsible administration navigation and Theme Manager in explicit local `test` mode. Derived test applications add capability-specific scenarios and navigation; they do not need to implement their own application shell.
 
-Open `http://localhost:3000/` for the homepage, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. The homepage has no administration sidebar; the logo in the test-area top bar returns home, while the homepage links into `/admin`. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
+Open `http://localhost:3000/` for the public homepage, `/portal` for the future signed-in user workspace, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. Each environment has navigation to all three. Public and portal pages use their own Nuxt layouts without the administration sidebar; existing capability routes retain the default administration layout. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
+
+These are presentation environments, not enforced security domains. Navigation is deliberately available without sign-in for local testing. The portal contains no private data, simulated sessions or privileges. Future Authentication, Authorisation and IAM Integration must enforce access and administrative context on the server before protected content is introduced.
 
 This is a **local-only development and test template**. Theme Manager test mode provides unauthenticated management endpoints, so do not publish the template as a public server.
 
@@ -39,7 +41,7 @@ The Theme Manager dependency tracks accepted development `master`; after its rev
 
 The shared shell includes a logo/identity link, a Theme Manager-backed Appearance menu (theme picker and system/light/dark preference), and a reserved authentication-status area.
 
-The authentication area deliberately reports **Not signed in**; no authentication layer or sign-in action is supplied by the template. Derived test applications can connect a real authentication capability later. The colour-mode preference is stored in the test application's `test-colour-mode` cookie; it is separate from Theme Manager's selected-theme cookie. As in the reference site, the host controls the `html.dark` class.
+The authentication area deliberately reports **Not signed in**; no authentication layer or sign-in action is supplied by the template; the User portal link is navigation only. Derived test applications can connect a real authentication capability later. The colour-mode preference is stored in the test application's `test-colour-mode` cookie; it is separate from Theme Manager's selected-theme cookie. As in the reference site, the host controls the `html.dark` class.
 
 The header is part of the shared test application and does not add UI dependencies to Theme Manager.
 

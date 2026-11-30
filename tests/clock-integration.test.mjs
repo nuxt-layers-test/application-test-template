@@ -45,3 +45,11 @@ test('required UTC endpoint either proves a current policy-qualified reading or 
   assert.equal((await get('/api/utc-now')).status, 401)
   assert.equal((await get('/api/utc-evidence')).status, 401)
 })
+
+test('local session rejects wrong token and spoofed Host', async () => {
+  const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice' }
+  const badToken = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, 'x-configuration-test-token': '0'.repeat(64) }, signal: AbortSignal.timeout(10000) })
+  assert.equal(badToken.status, 401)
+  const badHost = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, host: 'example.invalid:3109' }, signal: AbortSignal.timeout(10000) })
+  assert.equal(badHost.status, 401)
+})

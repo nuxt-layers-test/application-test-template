@@ -6,5 +6,7 @@ export default defineNuxtConfig({
   extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock'],
   css: ['~/assets/css/capabilities.css'],
   configuration: { signIn: '/admin' },
+  // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
+  routeRules: { '/configuration': { ssr: false }, '/configuration/**': { ssr: false } },
   runtimeConfig: { themeManager: { mode: 'test' } },
 })

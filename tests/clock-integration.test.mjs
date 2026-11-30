@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+const origin = 'http://127.0.0.1:3109'
+const token = process.env.APPLICATION_TEST_TOKEN
+assert.match(token ?? '', /^[a-f0-9]{64}$/)
+const group = '01900000-0000-7000-8000-000000000001'
+async function get(path, actor) {
+  const headers = actor ? { 'x-configuration-test-token': token, 'x-configuration-test-actor': actor } : {}
+  const res = await fetch(origin + path, { headers, signal: AbortSignal.timeout(15000) })
+  return { status: res.status, cache: res.headers.get('cache-control'), body: await res.json() }
+}
+test('real persisted group time zone reaches the artefact-owned Clock surface', async () => {
+  const config = await get('/api/configuration/admin?scope=group&groupId=' + group, 'alice')
+  assert.equal(config.status, 200)
+  assert.equal(config.body.values['clock.time-zone'], 'Europe/London')
+  const revision = config.body.inForce.revisions['clock.time-zone']
+  assert.equal(revision.definitionOwner, 'clock')
+  assert.equal(revision.definitionVersion, 1)
+  assert.equal(revision.qualification, 'recorded')
+  assert.ok(revision.revision)
+  const clock = await get('/api/clock-sample', 'alice')
+  assert.equal(clock.status, 200)
+  assert.match(clock.cache ?? '', /no-store/)
+  assert.equal(clock.body.preferenceSource, 'host-resolved')
+  assert.equal(clock.body.preferences.timeZone, 'Europe/London')
+  assert.equal(clock.body.assurance, 'not-verified')
+  assert.equal((await get('/api/clock-sample', 'outsider')).status, 403)
+  assert.equal((await get('/api/clock-sample')).status, 401)
+})
+test('required UTC endpoint either proves a current policy-qualified reading or fails closed', async () => {
+  const expected = process.env.APPLICATION_TEST_EXPECT_UTC
+  assert.ok(['qualified', 'unavailable'].includes(expected), 'Set APPLICATION_TEST_EXPECT_UTC explicitly')
+  const actual = await get('/api/utc-now', 'alice')
+  assert.equal(actual.status, expected === 'qualified' ? 200 : 503)
+  assert.match(actual.cache ?? '', /no-store/)
+  if (expected === 'qualified') {
+    assert.equal(actual.body.assurance, 'desktop-policy-qualified')
+    assert.equal(actual.body.policyRevision, 'desktop-utc-v2')
+    assert.match(actual.body.instant, /Z$/)
+    assert.ok(Date.parse(actual.body.instant) >= Date.parse(actual.body.observedAt))
+    assert.ok(Date.parse(actual.body.instant) < Date.parse(actual.body.validUntil))
+    assert.ok(actual.body.uncertaintyMilliseconds >= 0)
+  } else assert.equal(actual.body.instant, undefined)
+  assert.equal((await get('/api/utc-now')).status, 401)
+  assert.equal((await get('/api/utc-evidence')).status, 401)
+})

@@ -47,7 +47,9 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "db:migrate": "tsx scripts/migrate.mjs",
-    "dev:browser": "node scripts/local-browser.mjs"
+    "dev:browser": "node scripts/local-browser.mjs",
+    "test:utc": "tsx --test tests/utc-assurance.test.ts",
+    "test:clock-integration": "node --test tests/clock-integration.test.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",

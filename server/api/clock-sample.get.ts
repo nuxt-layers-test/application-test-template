@@ -10,6 +10,7 @@ export default defineEventHandler(async event => {
   if (!subject) throw createError({ statusCode: 401, statusMessage: 'Local test session required' })
   try {
     const answer = await readConfigurationForViewer({ subject, tenantId: tenantA, groupId: groupA })
+    if (!answer) throw new ConfigurationFailure('unavailable')
     return readClockDiagnosticSample({ preferences: preferences(answer.values) })
   } catch (error) {
     throw createError({ statusCode: error instanceof ConfigurationFailure ? CONFIGURATION_ERROR_STATUS[error.code] : 503, statusMessage: 'Configuration context unavailable' })

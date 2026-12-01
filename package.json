@@ -16,10 +16,10 @@
     "vue",
     "capability testing"
   ],
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": "26.13.0",
-    "pnpm": "12.16.1"
+    "node": "26.14.0",
+    "pnpm": "12.25.1"
   },
   "repository": {
     "type": "git",
@@ -50,24 +50,25 @@
     "dev:browser": "node --env-file=.env.application-test scripts/local-browser.mjs",
     "test:utc": "tsx --test tests/utc-assurance.test.ts",
     "test:clock-integration": "node --env-file=.env.application-test --test tests/clock-integration.test.mjs",
-    "dev:session": "node scripts/init-local-session.mjs"
+    "dev:session": "node scripts/init-local-session.mjs",
+    "toolchain:verify": "node scripts/verify-toolchain.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",
-    "nuxt": "4.7.0",
+    "nuxt": "4.7.1",
     "vue": "3.5.46",
-    "vue-router": "^5.4.0",
+    "vue-router": "5.6.0",
     "@nuxt-layers/configuration": "github:nuxt-layers/configuration#868a5b4da673a2f5be7904bfbe7403a84905c3d9",
     "@nuxt-layers/clock": "github:nuxt-layers/clock#8879c23ba17deec01456587ace6c43eba2561ed6",
     "pg": "^8.23.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "26.6.11",
     "@types/pg": "^8.23.1",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14",
-    "tsx": "^4.20.6",
-    "playwright": "1.63.0"
+    "tsx": "4.23.15",
+    "playwright": "1.65.1"
   }
 }

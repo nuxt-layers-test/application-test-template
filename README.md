@@ -6,16 +6,28 @@
 
 Use GitHub's **Use this template** action to create a separate test application for a capability. Each generated repository owns its capability dependencies, server-side composition, scenarios, fixtures and acceptance results. The template owns no capability-specific implementation.
 
+## Canonical development toolchain
+
+Under [ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md), this repository owns the reference shared application toolchain. [toolchain.json](toolchain.json) is the machine-readable selected baseline. It is a development configuration record, not a runtime dependency or a claim of compatibility for every artefact.
+
+The host declares and installs Nuxt, Vue and Vue Router, and owns the Node, pnpm, TypeScript and shared test tooling. Nitro and Vite are resolved by Nuxt rather than forcibly overridden. Artefacts declare peer compatibility for shared framework packages and own their direct capability-specific libraries. Standalone libraries adopt only the applicable development tools.
+
+When advancing the baseline, update toolchain.json, package.json and .node-version together. Generate and commit the actual lockfile using the selected pnpm, then verify using a frozen install and `pnpm toolchain:verify`. The verifier checks active Node and pnpm, direct shared package declarations and installed versions, and Nitro/Vite through Nuxt's own dependency graph. Verify Corepack separately with `corepack --version`. The initial values are selected targets until the local checks pass and the generated lockfile is committed. If upstream resolution differs, investigate compatibility before changing the baseline; do not force framework overrides merely to pass verification.
+
+Consumers synchronise applicable values from an accepted revision of this file; each retains its own lockfile and independent compatibility evidence. TypeScript 6 remains selected while the Vue type-checking stack requires it. No architecture amendment is required for routine compatible version upgrades.
+
 ## Getting started
 
-Install the Node.js version declared in `.node-version`, select it with `fnm use`, and use the pnpm version declared in `package.json`. From the generated project:
+Install the Node.js version declared in `.node-version`, select it with `fnm use`, and install the Corepack and pnpm versions declared in `toolchain.json`. From the generated project:
 
 ```powershell
 pnpm install --frozen-lockfile
+pnpm toolchain:verify
+pnpm dev:session
 pnpm dev
 ```
 
-The local development server defaults to `http://localhost:3000`.
+The local development server defaults to `http://127.0.0.1:3109`.
 
 ## Boundaries
 
@@ -29,7 +41,7 @@ The local development server defaults to `http://localhost:3000`.
 
 The template provides a themed application shell, three presentation environments (public homepage at `/`, user portal at `/portal`, administration dashboard at `/admin`), responsive collapsible administration navigation and Theme Manager in explicit local `test` mode. Derived test applications add capability-specific scenarios and navigation; they do not need to implement their own application shell.
 
-Open `http://localhost:3000/` for the public homepage, `/portal` for the future signed-in user workspace, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. Each environment has navigation to all three. Public and portal pages use their own Nuxt layouts without the administration sidebar; existing capability routes retain the default administration layout. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
+Open `http://127.0.0.1:3109/` for the public homepage, `/portal` for the future signed-in user workspace, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. Each environment has navigation to all three. Public and portal pages use their own Nuxt layouts without the administration sidebar; existing capability routes retain the default administration layout. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
 
 These are presentation environments, not enforced security domains. Navigation is deliberately available without sign-in for local testing. The portal contains no private data, simulated sessions or privileges. Future Authentication, Authorisation and IAM Integration must enforce access and administrative context on the server before protected content is introduced.
 

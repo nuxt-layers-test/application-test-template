@@ -16,6 +16,29 @@ When advancing the baseline, update toolchain.json, package.json and .node-versi
 
 Consumers synchronise applicable values from an accepted revision of this file; each retains its own lockfile and independent compatibility evidence. TypeScript 6 remains selected while the Vue type-checking stack requires it. No architecture amendment is required for routine compatible version upgrades.
 
+## Toolchain synchronisation
+
+The accepted `nuxt-layers-test/application-test-template` master is the canonical shared development baseline. `scripts/sync-toolchain.mjs` is a dependency-free Node CLI; its copy in artefact-template makes the same mechanism available to newly derived layers. Refresh the script from the canonical repository when its implementation changes.
+
+Run from a consumer containing the script:
+
+```powershell
+node scripts/sync-toolchain.mjs --check
+node scripts/sync-toolchain.mjs --apply
+```
+
+Or run the canonical script against an existing local repository without copying it:
+
+```powershell
+node D:/my_projects/web_apps/nuxt_layers_test/application_test_template/scripts/sync-toolchain.mjs --root D:/my_projects/web_apps/nuxt_layers/configuration --check
+```
+
+The default check is read-only and returns a non-zero exit code on drift or failed retrieval. It resolves accepted master with Git, retrieves only the baseline JSON at that exact commit, and validates stable versions. A later commit with unchanged applicable versions does not itself cause drift. The opt-in `--apply` changes only applicable declarations in package.json, .node-version and the local toolchain record (toolchain.json, or an existing toolchain-baseline.json). It neither installs packages nor changes lockfiles, peers, layer/library runtime engine ranges, capability-specific dependencies, CI, Git branches or infrastructure.
+
+Profiles are inferred from Nuxt framework ownership (nuxt-host, nuxt-layer-development, typescript); an optional --profile must agree with the manifest. Hosts own shared framework runtime dependencies; layers install the framework as development dependencies; framework-independent packages acquire no Nuxt dependencies. Optional tools are synchronised only where already declared, including the @playwright/test alias. Framework-managed Nitro and Vite remain Nuxt-resolved, not overridden.
+
+After applying, review git diff, activate the declared Node/Corepack/pnpm, generate the actual lockfile with pnpm install --no-frozen-lockfile, run the repository's normal checks and a frozen install. Run `--check --installed` for current canonical declaration and installed-version verification, or the existing offline `pnpm toolchain:verify` where present. Check Corepack and pnpm CLI versions separately. Never merge a declaration change without resolving and verifying its lockfile. No auto-upgrade, push or merge is performed.
+
 ## Getting started
 
 Install the Node.js version declared in `.node-version`, select it with `fnm use`, and install the Corepack and pnpm versions declared in `toolchain.json`. From the generated project:

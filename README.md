@@ -6,6 +6,10 @@
 
 Use GitHub's **Use this template** action to create a separate test application for a capability. Each generated repository owns its capability dependencies, server-side composition, scenarios, fixtures and acceptance results. The template owns no capability-specific implementation.
 
+## Test host startup conventions
+
+Derived test hosts retain the Vite CSS sourcemap compatibility hook in `nuxt.config.ts` while required by the selected Nuxt/Vite baseline. `pnpm dev` initialises any required local synthetic session automatically, retains existing valid session files and discovers provisioned infrastructure consumer records through their standard protected paths. Keep actual `.env` and `.env.*` files local and Git-ignored; never commit credentials or session tokens. Explicit acceptance modes must fail closed if required infrastructure is absent; demonstration modes must not substitute for acceptance.
+
 ## Canonical development toolchain
 
 Under [ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md), this repository owns the reference shared application toolchain. [toolchain.json](toolchain.json) is the machine-readable selected baseline. It is a development configuration record, not a runtime dependency or a claim of compatibility for every artefact.
@@ -46,7 +50,6 @@ Install the Node.js version declared in `.node-version`, select it with `fnm use
 ```powershell
 pnpm install --frozen-lockfile
 pnpm toolchain:verify
-pnpm dev:session
 pnpm dev
 ```
 
@@ -109,11 +112,10 @@ pnpm install --no-frozen-lockfile
 pnpm typecheck
 pnpm db:migrate
 Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue
-pnpm dev:session
 pnpm dev
 ```
 
-In a second terminal clear any old shell override (`Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue`), then run `pnpm dev:browser alice` (installed Microsoft Edge). Both commands load the same Git-ignored .env.application-test file created by dev:session. Keep it private in your local user-controlled checkout; stop the server and remove the file to rotate the token. Use bob for independent approval, reader and outsider for denial checks. No real sign-in or IAM assurance is asserted; the synthetic session is restricted to loopback, and unauthenticated browser requests cannot manage Configuration. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
+In a second terminal clear any old shell override (`Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue`), then run `pnpm dev:browser alice` (installed Microsoft Edge). Both commands load the same Git-ignored .env.application-test file created automatically by pnpm dev. Keep it private in your local user-controlled checkout; stop the server and remove the file to rotate the token. Use bob for independent approval, reader and outsider for denial checks. No real sign-in or IAM assurance is asserted; the synthetic session is restricted to loopback, and unauthenticated browser requests cannot manage Configuration. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
 
 From the administration dashboard open Configuration, search for `clock.time-zone`, set `Europe/London`, save, and verify the applied history and Clock page after refresh and host/backend restart. Test all six preference keys, invalid patterns/zones, group denial and the signed-out case. Only group/tenant/platform defaults are declared; personal preferences remain Profile-owned. UTC evidence uses the protected ProgramData publisher file; missing, stale or degraded evidence is not trusted. Clock samples remain labelled unverified: publisher evidence does not itself grant authority to a protected domain operation. Check UTC-01 and APP-03 with the Infrastructure verifiers, and DB-01 with the actual owner, including recovery. Run `pnpm build` and check light/dark and keyboard presentation locally. Commit the generated lockfile before approval.
 

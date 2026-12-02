@@ -2,13 +2,13 @@ import { chromium } from 'playwright'
 
 const token = process.env.APPLICATION_TEST_TOKEN
 const actor = process.argv[2] ?? 'alice'
-if (!/^[a-f0-9]{64}$/.test(token ?? '') || !['alice', 'bob', 'reader', 'outsider'].includes(actor)) throw new Error('Initialise the local session with pnpm dev:session and select alice, bob, reader or outsider.')
+if (!/^[a-f0-9]{64}$/.test(token ?? '') || !['admin', 'alice', 'bob', 'reader', 'outsider'].includes(actor)) throw new Error('Initialise the local session with pnpm dev:session and select admin, alice, bob, reader or outsider.')
 const origin = 'http://localhost:3000'
-const query = '?scope=group&groupId=01900000-0000-7000-8000-000000000001'
+const query = actor === 'admin' ? '?scope=platform' : '?scope=group&groupId=01900000-0000-7000-8000-000000000001'
 const settings = '/configuration' + query
 const adminApi = '/api/configuration/admin' + query
 const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': actor }
-const manager = actor === 'alice' || actor === 'bob'
+const manager = actor === 'admin' || actor === 'alice' || actor === 'bob'
 async function preflight(path, expected) {
   const response = await fetch(origin + path, { headers, redirect: 'error', signal: AbortSignal.timeout(10000) })
   console.log('HTTP preflight ' + path.split('?')[0] + ': ' + response.status)

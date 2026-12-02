@@ -114,8 +114,10 @@ test('artefact-owned logos load in capability navigation and dashboard in both c
       try {
         await context.addCookies([{ name: 'test-colour-mode', value: mode, url: origin }])
         const page = await context.newPage()
-        await page.goto(origin + '/admin')
+        await page.goto(origin + '/capabilities')
         await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark && document.documentElement.style.colorScheme === (dark ? 'dark' : 'light'), mode === 'dark')
+        await page.getByRole('button', { name: 'Account and settings' }).click()
+        await page.getByRole('button', { name: 'Capabilities', exact: true }).click()
         const navigation = page.getByRole('navigation', { name: 'Capability navigation' })
         for (const { name, logo } of capabilities) {
           const sidebarImage = navigation.getByRole('link', { name, exact: true }).locator('img')
@@ -180,5 +182,47 @@ test('ordinary Clock GUI works for all local viewers without exposing privileged
         }
       } finally { await context.close() }
     }
+  } finally { await browser.close() }
+})
+
+test('workspace navigation separates planned business areas from account facilities', { timeout: 60000 }, async () => {
+  const browser = await chromium.launch({ channel: 'msedge' })
+  try {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto(origin + '/admin')
+    const navigation = page.getByRole('navigation', { name: 'Application navigation' })
+    const dashboard = navigation.getByRole('link', { name: 'Dashboard' })
+    assert.equal(await dashboard.locator('img').getAttribute('src'), '/dashboard-logo.svg')
+    for (const area of ['eCommerce', 'Marketing', 'Logistics', 'Organisations']) {
+      assert.ok(await navigation.getByRole('button', { name: area + ' — planned' }).isDisabled())
+    }
+    const account = page.getByRole('button', { name: 'Account and settings' })
+    await account.click()
+    const panel = page.getByRole('region', { name: 'Account and settings' })
+    await panel.getByRole('button', { name: 'Appearance' }).click()
+    await panel.getByRole('button', { name: 'dark', exact: true }).click()
+    await page.waitForFunction(() => document.documentElement.classList.contains('dark'))
+    await panel.getByRole('button', { name: 'Capabilities', exact: true }).click()
+    assert.equal(await panel.getByRole('button', { name: 'Capabilities', exact: true }).locator('img').getAttribute('src'), '/capabilities-logo.svg')
+    await page.keyboard.press('Escape')
+    assert.equal(await account.getAttribute('aria-expanded'), 'false')
+    assert.ok(await account.evaluate(el => el === document.activeElement))
+    await account.click()
+    await panel.getByRole('button', { name: 'Capabilities', exact: true }).click()
+    await panel.getByRole('link', { name: 'Clock', exact: true }).click()
+    await page.waitForURL('**/clock')
+    assert.equal(await account.getAttribute('aria-expanded'), 'false')
+    await page.locator('.clock-diagnostics time').first().waitFor({ state: 'visible' })
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+    await account.click()
+    await panel.getByRole('link', { name: 'Sign in', exact: true }).waitFor()
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await account.click()
+    await panel.getByRole('link', { name: 'Sign in', exact: true }).waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+    await context.close()
   } finally { await browser.close() }
 })

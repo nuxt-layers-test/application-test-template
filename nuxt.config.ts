@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  devServer: { host: '127.0.0.1', port: 3109 },
+  devServer: { host: 'localhost', port: 8080 },
   extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock'],
   css: ['~/assets/css/capabilities.css'],
   configuration: { signIn: '/sign-in' },

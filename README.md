@@ -53,7 +53,7 @@ pnpm toolchain:verify
 pnpm dev
 ```
 
-The local development server defaults to `http://127.0.0.1:3109`.
+The local development server defaults to `http://localhost:8080`.
 
 ## Boundaries
 
@@ -67,7 +67,7 @@ The local development server defaults to `http://127.0.0.1:3109`.
 
 The template provides a themed application shell, three presentation environments (public homepage at `/`, user portal at `/portal`, administration dashboard at `/admin`), responsive collapsible administration navigation and Theme Manager in explicit local `test` mode. Derived test applications add capability-specific scenarios and navigation; they do not need to implement their own application shell.
 
-Open `http://127.0.0.1:3109/` for the public homepage, `/portal` for the future signed-in user workspace, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. Each environment has navigation to all three. Public and portal pages use their own Nuxt layouts without the administration sidebar; existing capability routes retain the default administration layout. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
+Open `http://localhost:8080/` for the public homepage, `/portal` for the future signed-in user workspace, `/admin` for the test dashboard or `/theme-manager` to exercise Theme Manager. Each environment has navigation to all three. Public and portal pages use their own Nuxt layouts without the administration sidebar; existing capability routes retain the default administration layout. Sidebar sections can be expanded and collapsed, and mobile navigation is overlaid.
 
 These are presentation environments, not enforced security domains. Navigation is deliberately available without sign-in for local testing. The portal contains no private data or real privileges. The local synthetic session is only a test adapter. Future Authentication, Authorisation and IAM Integration must enforce access and administrative context on the server before protected content is introduced.
 
@@ -115,7 +115,7 @@ Remove-Item Env:APPLICATION_TEST_TOKEN -ErrorAction SilentlyContinue
 pnpm dev
 ```
 
-Open http://127.0.0.1:3109 in your normal browser, select **Sign in**, and choose alice, bob, reader or outsider. Alice and bob manage group A; reader and outsider exercise denial paths. A development-only, same-origin POST creates an opaque, HttpOnly, SameSite=Strict session cookie with an eight-hour lifetime. Sessions are held in server memory and revoked on sign-out, actor switch, expiry or server restart. The literal loopback HTTP listener is the trust boundary: any local user with access to the host can select a synthetic identity. Do not expose, proxy or deploy this host. The Git-ignored .env.application-test remains the secret source for the independent header-based acceptance harness; `pnpm dev:browser alice` is optional. No real IAM assurance is asserted. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
+Open http://localhost:8080 in your normal browser, select **Sign in**, and choose alice, bob, reader or outsider. Alice and bob manage group A; reader and outsider exercise denial paths. A development-only, same-origin POST creates an opaque, HttpOnly, SameSite=Strict session cookie with an eight-hour lifetime. Sessions are held in server memory and revoked on sign-out, actor switch, expiry or server restart. The loopback HTTP listener is the trust boundary: any local user with access to the host can select a synthetic identity. Do not expose, proxy or deploy this host. The Git-ignored .env.application-test remains the secret source for the independent header-based acceptance harness; `pnpm dev:browser alice` is optional. No real IAM assurance is asserted. The public, portal and administration domains remain separate presentation domains, not yet authenticated route boundaries.
 
 From the administration dashboard open Configuration, search for `clock.time-zone`, set `Europe/London`, save, and verify the applied history and Clock page after refresh and host/backend restart. Test all six preference keys, invalid patterns/zones, group denial and the signed-out case. Only group/tenant/platform defaults are declared; personal preferences remain Profile-owned. UTC evidence uses the protected ProgramData publisher file; missing, stale or degraded evidence is not trusted. Clock samples remain labelled unverified: publisher evidence does not itself grant authority to a protected domain operation. Check UTC-01 and APP-03 with the Infrastructure verifiers, and DB-01 with the actual owner, including recovery. Run `pnpm build` and check light/dark and keyboard presentation locally. Commit the generated lockfile before approval.
 

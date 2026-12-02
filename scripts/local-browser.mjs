@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 const token = process.env.APPLICATION_TEST_TOKEN
 const actor = process.argv[2] ?? 'alice'
 if (!/^[a-f0-9]{64}$/.test(token ?? '') || !['alice', 'bob', 'reader', 'outsider'].includes(actor)) throw new Error('Initialise the local session with pnpm dev:session and select alice, bob, reader or outsider.')
-const origin = 'http://127.0.0.1:3109'
+const origin = 'http://localhost:8080'
 const query = '?scope=group&groupId=01900000-0000-7000-8000-000000000001'
 const settings = '/configuration' + query
 const adminApi = '/api/configuration/admin' + query

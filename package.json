@@ -41,7 +41,7 @@
   },
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --dotenv .env.application-test --host 127.0.0.1 --port 3109",
+    "dev": "node scripts/init-local-session.mjs && nuxt dev --dotenv .env.application-test --host 127.0.0.1 --port 3109",
     "generate": "nuxt generate",
     "preview": "nuxt preview --host 127.0.0.1 --port 3109",
     "postinstall": "nuxt prepare",

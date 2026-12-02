@@ -23,7 +23,7 @@ const canManageConfiguration = computed(() => ['admin', 'alice', 'bob', 'outside
 const label = computed(() => error.value ? 'Session unavailable' : status.value === 'pending' || status.value === 'idle' ? 'Checking session' : actor.value === 'admin' ? 'Installation administrator' : actor.value ?? 'Not signed in')
 const signingOut = ref(false)
 const signOutError = ref(false)
-const itemClass = 'flex w-full min-w-0 items-center gap-step-sm rounded-control px-step-sm py-step-xs text-left text-body text-pen-base-default no-underline hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-edge-base-focus'
+const itemClass = 'flex w-full min-w-0 items-center gap-step-sm rounded-lg px-step-sm py-step-xs text-left text-body text-pen-base-default no-underline hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus'
 function close(restore = false) {
   open.value = false
   activeSection.value = 'Personal'
@@ -63,7 +63,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="test-account-menu relative">
-    <button ref="trigger" type="button" aria-label="Account and settings" :title="label" :aria-expanded="open" :aria-controls="open ? panelId : undefined" class="flex w-full items-center gap-step-sm rounded-control border border-edge-base-default bg-fill-base-default p-step-sm text-left text-pen-base-default hover:bg-fill-base-hover focus-visible:outline-focus focus-visible:outline-edge-base-focus" @click="toggle">
+    <button ref="trigger" type="button" aria-label="Account and settings" :title="label" :aria-expanded="open" :aria-controls="open ? panelId : undefined" class="flex w-full items-center gap-step-sm rounded-lg p-step-sm text-left text-pen-base-default hover:bg-fill-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :class="open ? 'bg-fill-base-selected text-pen-base-selected' : 'bg-fill-base-default'" @click="toggle">
       <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-edge-base-default bg-fill-base-default text-caption font-semibold" aria-hidden="true">{{ actor ? actor.slice(0, 2).toUpperCase() : 'G' }}</span>
       <span v-if="!props.collapsed" class="min-w-0 flex-1"><span class="block truncate font-medium text-label">{{ label }}</span><span class="block text-caption text-pen-muted-default">{{ actor ? 'Local test identity' : 'Guest' }}</span></span>
       <span v-if="!props.collapsed" aria-hidden="true">{{ open ? '▾' : '›' }}</span>
@@ -73,8 +73,8 @@ onBeforeUnmount(() => {
         <p role="status" aria-label="Authentication status" class="font-semibold">{{ label }}</p>
         <p class="text-caption text-pen-muted-default">Local development · synthetic identities only</p>
       </div>
-      <div v-for="(section, index) in sections" :key="section.name" class="border-b border-edge-base-default last:border-b-0">
-        <button type="button" :class="itemClass" :aria-expanded="activeSection === section.name" :aria-controls="sectionId + '-' + index" @click="toggleSection(section.name)">
+      <div v-for="(section, index) in sections" :key="section.name" class="space-y-step-2xs">
+        <button type="button" :class="[itemClass, activeSection === section.name ? 'bg-fill-base-selected text-pen-base-selected' : '']" :aria-expanded="activeSection === section.name" :aria-controls="sectionId + '-' + index" @click="toggleSection(section.name)">
           <TestNavigationIcon :name="section.icon" /><span class="flex-1 font-medium">{{ section.name }}</span><TestNavigationIcon name="chevron" class="test-account-chevron" :class="{ 'test-account-chevron--open': activeSection === section.name }" />
         </button>
         <div v-show="activeSection === section.name" :id="sectionId + '-' + index" class="space-y-step-2xs pb-step-sm pl-step-sm">
@@ -82,29 +82,29 @@ onBeforeUnmount(() => {
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="profile" /><span class="flex-1">Profile</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="security" /><span class="flex-1">Identity and Security</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="accounts" /><span class="flex-1">Accounts</span><span class="text-caption">Planned</span></button>
-            <NuxtLink v-if="!actor" to="/sign-in" :class="itemClass" @click="close()"><TestNavigationIcon name="sign-in" />Sign in</NuxtLink>
+            <NuxtLink v-if="!actor" to="/sign-in" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="sign-in" />Sign in</NuxtLink>
             <button v-else type="button" :class="itemClass" :disabled="signingOut" @click="signOut"><TestNavigationIcon name="sign-out" />{{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
             <p v-if="signOutError" role="alert" class="px-step-sm text-caption text-pen-error-default">Sign-out failed. Try again.</p>
           </template>
           <template v-else-if="section.name === 'Appearance'">
             <div class="px-step-sm py-step-xs"><TestAppearanceMenu embedded /></div>
-            <NuxtLink to="/theme-manager" :class="itemClass" @click="close()"><TestNavigationIcon name="appearance" />Theme Manager</NuxtLink>
+            <NuxtLink to="/theme-manager" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="appearance" />Theme Manager</NuxtLink>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="components" /><span class="flex-1">UI Components</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="page-builder" /><span class="flex-1">Page Builder</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else-if="section.name === 'Monitoring'">
-            <NuxtLink to="/clock" :class="itemClass" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
+            <NuxtLink to="/clock" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="logging" /><span class="flex-1">Logging</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="audit" /><span class="flex-1">Audit</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="observability" /><span class="flex-1">Observability</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else-if="section.name === 'Settings'">
-            <NuxtLink v-if="canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" @click="close()"><TestNavigationIcon name="configuration" />Configuration</NuxtLink>
+            <NuxtLink v-if="canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="configuration" />Configuration</NuxtLink>
             <p v-else class="px-step-sm py-step-xs text-caption text-pen-muted-default">Configuration management requires an authorised test identity.</p>
           </template>
           <template v-else>
-            <NuxtLink v-if="!canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" @click="close()"><TestNavigationIcon name="configuration" />Configuration access test</NuxtLink>
-            <NuxtLink v-if="actor" to="/sign-in" :class="itemClass" @click="close()"><TestNavigationIcon name="switch" />Switch test identity</NuxtLink>
+            <NuxtLink v-if="!canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="configuration" />Configuration access test</NuxtLink>
+            <NuxtLink v-if="actor" to="/sign-in" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="switch" />Switch test identity</NuxtLink>
             <div class="px-step-sm py-step-xs"><p class="mb-step-xs text-caption text-pen-muted-default">Test environments</p><TestDomainNavigation /></div>
           </template>
         </div>

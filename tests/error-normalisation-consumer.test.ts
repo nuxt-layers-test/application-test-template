@@ -42,3 +42,25 @@ test('default public disclosure conceals protected resource existence', () => {
   assert.equal(denied.diagnostic.code, 'payment.denied')
   assert.equal(denied.diagnostic.correlation, undefined)
 })
+
+test('message references contain only approved bounded parameters', () => {
+  const parameters = [{ name: 'minimum', value: 1 }, { name: 'unit', value: 'items' }]
+  assert.deepEqual(prepareMessageReference('order.invalid', 'quantity', parameters), { key: 'order.invalid', field: 'quantity', parameters })
+  assert.deepEqual(prepareMessageReference('order.invalid', 'quantity', Array(17).fill(parameters[0])), { key: 'order.invalid', field: 'quantity' })
+  assert.deepEqual(prepareMessageReference('invalid key'), { key: 'error.unclassified' })
+})
+test('distinct source catalogues retain their own meanings and deterministic results', () => {
+  const orders: Catalogue = {
+    schemaVersion: 1, source: 'acceptance.orders', revision: '2',
+    definitions: [{ inputCode: 'DELAY', code: 'order.delay', category: 'conflict', messageKey: 'order.delay', retry: 'no', field: 'quantity' }],
+  }
+  const disclosure = { publicCode: true, publicField: true, diagnostic: true }
+  const first = normaliseError(null, 'DELAY', orders, { outcome: 'rejected' }, disclosure)
+  assert.equal(first.public.code, 'order.delay')
+  assert.equal(first.public.category, 'conflict')
+  assert.equal(first.public.field, 'quantity')
+  assert.equal(first.diagnostic.source, 'acceptance.orders')
+  assert.equal(first.diagnostic.revision, '2')
+  assert.deepEqual(normaliseError(null, 'DELAY', orders, { outcome: 'rejected' }, disclosure), first)
+  assert.equal(normaliseError(null, 'DELAY', catalogue, { outcome: 'uncertain' }, disclosure).public.code, 'payment.delay')
+})

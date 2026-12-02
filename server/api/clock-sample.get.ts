@@ -1,3 +1,4 @@
+import { hostHttpError } from '../utils/host-error-normalisation'
 import { readClockDiagnosticSample } from '@nuxt-layers/clock/diagnostics-server'
 import { preferences } from '../../shared/clock-preferences'
 import { actors, groupA, tenantA, groupB, tenantB, isInstallationAdministrator } from '../utils/acceptance-fixtures'
@@ -22,5 +23,6 @@ export default defineEventHandler(async event => {
     // another viewer's protected preferences.
   }
   // Explicitly labelled clock-defaults, never a fallback for required UTC.
-  return readClockDiagnosticSample()
+  try { return readClockDiagnosticSample() }
+  catch (error) { throw hostHttpError('clock.sample.unavailable', error) }
 })

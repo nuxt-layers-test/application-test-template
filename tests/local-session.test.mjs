@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { request } from 'node:http'
 
-const origin = 'http://127.0.0.1:3109'
+const origin = 'http://localhost:3000'
 const endpoint = '/api/local-test-session'
 const group = '01900000-0000-7000-8000-000000000001'
 const send = (path, options = {}) => fetch(origin + path, { ...options, signal: AbortSignal.timeout(15000) })
@@ -12,6 +12,8 @@ const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0]
 test('local session supports ordinary browser requests, actor isolation, rotation and revocation', async () => {
   assert.equal((await send('/api/clock-sample')).status, 401)
   assert.equal((await login('alice', { Origin: 'http://example.invalid' })).status, 403)
+  assert.equal((await login('alice', { Origin: 'http://127.0.0.1:3000' })).status, 403)
+  assert.equal((await login('alice', { Origin: 'http://localhost:3109' })).status, 403)
   assert.equal((await login('alice', { 'Sec-Fetch-Site': 'cross-site' })).status, 403)
   assert.equal((await send(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"actor":"alice"}' })).status, 403)
   assert.equal((await login('unknown')).status, 400)
@@ -49,7 +51,7 @@ test('foreign Host cannot mint a local session even with a spoofed forwarded Hos
   const status = await new Promise((resolve, reject) => {
     const body = JSON.stringify({ actor: 'alice' })
     const req = request(origin + endpoint, { method: 'POST', headers: {
-      Host: 'example.invalid:3109', 'X-Forwarded-Host': '127.0.0.1:3109', Origin: origin, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body),
+      Host: 'example.invalid:3000', 'X-Forwarded-Host': 'localhost:3000', Origin: origin, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body),
     }, signal: AbortSignal.timeout(10000) }, response => {
       response.resume()
       response.once('end', () => resolve(response.statusCode))

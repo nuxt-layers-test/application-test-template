@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'public' })
 useHead({ title: 'Local test sign-in' })
-const actor = ref('alice')
+const actor = ref('admin')
 const pending = ref(false)
 const error = ref('')
 async function signIn() {
@@ -26,6 +26,7 @@ async function signIn() {
       <div class="space-y-step-xs">
         <label for="local-test-actor" class="block text-label font-semibold">Test identity</label>
         <select id="local-test-actor" v-model="actor" class="w-full rounded-control border border-edge-input-default bg-fill-input-default p-step-sm text-pen-input-default focus-visible:outline-focus focus-visible:outline-edge-input-focus">
+          <option value="admin">admin — Installation Owner / Administrator (Domain 2)</option>
           <option value="alice">alice — group A manager</option>
           <option value="bob">bob — group A manager / second actor</option>
           <option value="reader">reader — group A non-manager</option>

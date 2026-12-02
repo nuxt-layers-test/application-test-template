@@ -62,3 +62,39 @@ test('foreign Host cannot mint a local session even with a spoofed forwarded Hos
   })
   assert.ok([401, 403].includes(status))
 })
+
+test('installation administrator has platform authority without tenant business authority', async () => {
+  const signedIn = await login('admin')
+  assert.equal(signedIn.status, 200)
+  assert.deepEqual(await signedIn.json(), { actor: 'admin', synthetic: true })
+  const cookie = cookieOf(signedIn)
+  assert.ok(cookie)
+  const headers = { Cookie: cookie }
+  try {
+    const platform = await send('/api/configuration/admin?scope=platform', { headers })
+    assert.equal(platform.status, 200)
+    const configuration = await platform.json()
+    const clock = await send('/api/clock-sample', { headers })
+    assert.equal(clock.status, 200)
+    const sample = await clock.json()
+    assert.equal(sample.preferenceSource, 'host-resolved')
+    assert.equal(sample.preferences.timeZone, configuration.inForce.values['clock.time-zone'])
+    for (const groupId of [group, '01900000-0000-7000-8000-000000000002']) {
+      assert.equal((await send('/api/configuration/admin?scope=group&groupId=' + groupId, { headers })).status, 403)
+    }
+    assert.equal((await send('/api/utc-evidence', { headers })).status, 200)
+  } finally {
+    await send(endpoint, { method: 'DELETE', headers: { ...headers, Origin: origin } })
+  }
+  for (const actor of ['alice', 'bob', 'reader', 'outsider']) {
+    const response = await login(actor)
+    assert.equal(response.status, 200)
+    const actorCookie = cookieOf(response)
+    assert.ok(actorCookie)
+    try {
+      assert.equal((await send('/api/configuration/admin?scope=platform', { headers: { Cookie: actorCookie } })).status, 403)
+    } finally {
+      await send(endpoint, { method: 'DELETE', headers: { Cookie: actorCookie, Origin: origin } })
+    }
+  }
+})

@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { actors } from './acceptance-fixtures'
+import { actors, isInstallationAdministrator } from './acceptance-fixtures'
 
 type RequestEvent = Parameters<typeof getRequestHeader>[0]
 type Actor = keyof typeof actors
@@ -93,4 +93,12 @@ export async function resolveLocalTestSubject(event: unknown) {
   if (!session) return null
   // Synthetic assurance only; the real IAM integration must replace this host adapter.
   return { identityId: actors[session.actor], kind: 'person' as const, assurance: { level: 'aal2' as const, phishingResistant: true, authenticatedAt: session.authenticatedAt } }
+}
+
+/** Explicit host-operation authority for future local capability integrations. */
+export async function requireLocalInstallationAdministrator(event: unknown) {
+  const subject = await resolveLocalTestSubject(event)
+  if (!subject) throw createError({ statusCode: 401, statusMessage: 'Local test session required' })
+  if (!isInstallationAdministrator(subject.identityId)) throw createError({ statusCode: 403, statusMessage: 'Installation administrator required' })
+  return subject
 }

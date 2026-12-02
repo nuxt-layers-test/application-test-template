@@ -1,4 +1,4 @@
-import { groupA, directory, tenants, governance, access } from '../utils/acceptance-fixtures'
+import { installationGroup, directory, tenants, governance, access } from '../utils/acceptance-fixtures'
 import { ownerPool } from '../utils/owner-connection'
 import { requireLocalTestToken, resolveLocalTestSubject } from '../utils/local-test-subject'
 import { declarations } from '../../shared/clock-preferences'
@@ -9,7 +9,7 @@ export default defineNitroPlugin(async nitro => {
   pool.on('error', () => console.error('Application test database connection lost'))
   try {
     await composeConfiguration({ database: { dialect: 'postgres', pool, schema, runtimeRole: role },
-      directory, tenants, governance, access, platformGroupId: groupA, catalogue: declarations,
+      directory, tenants, governance, access, platformGroupId: installationGroup, catalogue: declarations,
       deployment: { 'site.name': 'Nuxt Layers Test' }, subjectResolver: { resolve: resolveLocalTestSubject } })
   } catch (error) { await pool.end(); throw error }
   nitro.hooks.hook('close', () => pool.end())

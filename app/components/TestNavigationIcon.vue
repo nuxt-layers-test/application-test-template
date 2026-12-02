@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ name: 'commerce' | 'marketing' | 'logistics' | 'organisations' | 'profile' | 'settings' | 'dashboard' | 'appearance' | 'monitoring' | 'configuration' | 'clock' | 'development' | 'sign-in' | 'sign-out' | 'switch' | 'chevron' | 'security' | 'accounts' | 'components' | 'page-builder' | 'logging' | 'audit' | 'observability' }>()
+defineProps<{ name: 'commerce' | 'marketing' | 'logistics' | 'organisations' | 'profile' | 'settings' | 'dashboard' | 'appearance' | 'monitoring' | 'configuration' | 'clock' | 'development' | 'sign-in' | 'sign-out' | 'switch' | 'chevron' | 'security' | 'accounts' | 'components' | 'page-builder' | 'logging' | 'audit' | 'observability' | 'error-normalisation' }>()
 </script>
 
 <template>
@@ -25,6 +25,7 @@ defineProps<{ name: 'commerce' | 'marketing' | 'logistics' | 'organisations' | '
     <g v-else-if="name === 'page-builder'"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m4-6h4m-2-2v4"/></g>
     <g v-else-if="name === 'logging'"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></g>
     <g v-else-if="name === 'audit'"><path d="M12 3 4 6v6c0 4.6 3.3 7.5 8 9 4.7-1.5 8-4.4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></g>
+    <g v-else-if="name === 'error-normalisation'"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/><path d="M9 8h6"/></g>
     <g v-else-if="name === 'observability'"><path d="M3 3v18h18M7 15l4-6 4 4 5-7"/><circle cx="11" cy="9" r=".7"/><circle cx="15" cy="13" r=".7"/></g>
     <g v-else><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></g>
   </svg>

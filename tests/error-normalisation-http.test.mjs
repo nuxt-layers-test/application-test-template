@@ -67,3 +67,23 @@ test('Configuration preserves legacy public error shape and cross-tenant nondisc
   }
   assert.equal((await request(route, { headers: credentials('alice') })).status, 200)
 })
+
+test('Theme Manager normalises actual invalid and missing resource requests', async () => {
+  // The host's existing explicitly local Theme Manager test repository is in use.
+  const capabilities = await request('/api/theme-manager/capabilities')
+  assert.equal(capabilities.status, 200)
+  assert.deepEqual(await capabilities.json(), { storage: true, testMode: true })
+  const projection = (code, category, retry) => ({
+    schemaVersion: 1, code: 'theme.' + code, category, messageKey: 'theme-manager.error.' + code, retry,
+  })
+  const missing = await failure(await request('/api/themes/private-payload-marker-not-found'), 404, projection('not-found', 'not_found', 'no'))
+  assert.equal(missing.statusMessage, 'Theme not found.')
+  const invalid = await failure(await request('/api/themes', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ private: 'private-payload-marker' }),
+  }), 400, projection('invalid', 'invalid', 'no'))
+  assert.equal(invalid.statusMessage, 'Invalid theme definition or request body.')
+  const template = await request('/api/themes/theme-test-template')
+  assert.equal(template.status, 200)
+  assert.equal((await template.json()).id, 'theme-test-template')
+})

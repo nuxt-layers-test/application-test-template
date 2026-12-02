@@ -56,15 +56,16 @@
     "toolchain:drift": "node scripts/sync-toolchain.mjs --check",
     "toolchain:sync": "node scripts/sync-toolchain.mjs --apply",
     "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs",
-    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts"
+    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
+    "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",
     "nuxt": "4.7.1",
     "vue": "3.5.46",
     "vue-router": "5.6.0",
-    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#a5dc63cb05d99bdf2d38365b63229d9617cc2df0",
-    "@nuxt-layers/clock": "github:nuxt-layers/clock#e687fb39b7723f6f86a97f3f40a64864f8c673b9",
+    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#8b91ac1abb01bca045672ed80b6347cf5cc58f7a",
+    "@nuxt-layers/clock": "github:nuxt-layers/clock#8d98819e5571d923ec51b82627fdc819a0a3467a",
     "pg": "^8.23.1",
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#313246a8dad9ebba384c5ff720d88ffff6e4ce49"

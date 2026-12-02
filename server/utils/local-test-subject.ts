@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { hostHttpError } from './host-error-normalisation'
 import { actors, isInstallationAdministrator } from './acceptance-fixtures'
 
 type RequestEvent = Parameters<typeof getRequestHeader>[0]
@@ -61,18 +62,18 @@ export function resolveLocalTestSession(event: RequestEvent): Session | null {
 
 export function requireLocalSessionMutation(event: RequestEvent) {
   if (!isLocalDevelopment(event) || !sameOrigin(event)) {
-    throw createError({ statusCode: 403, statusMessage: 'Local same-origin development request required' })
+    throw hostHttpError('session.origin-forbidden')
   }
 }
 
 export function createLocalTestSession(event: RequestEvent, actor: unknown) {
   requireLocalSessionMutation(event)
-  if (!isActor(actor)) throw createError({ statusCode: 400, statusMessage: 'Unknown synthetic identity' })
+  if (!isActor(actor)) throw hostHttpError('session.invalid-identity')
   const now = Date.now()
   for (const [id, session] of sessions) if (session.expiresAt <= now) sessions.delete(id)
   const previous = cookieSession(event)
   if (previous) sessions.delete(previous.id)
-  if (sessions.size >= 256) throw createError({ statusCode: 503, statusMessage: 'Local session capacity reached; restart development server' })
+  if (sessions.size >= 256) throw hostHttpError('session.capacity')
   const id = randomBytes(32).toString('hex')
   sessions.set(id, { actor, authenticatedAt: new Date(now).toISOString(), expiresAt: now + lifetime * 1000 })
   // HTTP only because this development listener is loopback HTTP.
@@ -98,17 +99,17 @@ export async function resolveLocalTestSubject(event: unknown) {
 /** Explicit host-operation authority for future local capability integrations. */
 export async function requireLocalInstallationAdministrator(event: unknown) {
   const subject = await resolveLocalTestSubject(event)
-  if (!subject) throw createError({ statusCode: 401, statusMessage: 'Local test session required' })
-  if (!isInstallationAdministrator(subject.identityId)) throw createError({ statusCode: 403, statusMessage: 'Installation administrator required' })
+  if (!subject) throw hostHttpError('session.required')
+  if (!isInstallationAdministrator(subject.identityId)) throw hostHttpError('session.administrator-required')
   return subject
 }
 
 /** Public ordinary-time requests still respect the local-only test host boundary. */
 export async function resolveLocalClockViewer(event: RequestEvent) {
-  if (!isLocalDevelopment(event)) throw createError({ statusCode: 403, statusMessage: 'Local development request required' })
+  if (!isLocalDevelopment(event)) throw hostHttpError('session.local-required')
   const subject = await resolveLocalTestSubject(event)
   if (!subject && (getRequestHeader(event, 'x-configuration-test-token') !== undefined || getRequestHeader(event, 'x-configuration-test-actor') !== undefined)) {
-    throw createError({ statusCode: 401, statusMessage: 'Invalid local test credentials' })
+    throw hostHttpError('session.invalid-credentials')
   }
   return subject
 }

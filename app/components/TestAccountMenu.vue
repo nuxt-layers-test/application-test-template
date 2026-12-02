@@ -4,6 +4,7 @@ const { data, status, error } = useTestLocalSession()
 const configurationTarget = useTestConfigurationTarget()
 const route = useRoute()
 const open = ref(false)
+const mounted = ref(false)
 const sections = [
   { name: 'Personal', icon: 'profile' },
   { name: 'Appearance', icon: 'appearance' },
@@ -54,6 +55,7 @@ watch(() => route.fullPath, () => close())
 onMounted(() => {
   document.addEventListener('click', outside)
   document.addEventListener('keydown', keydown)
+  mounted.value = true
 })
 onBeforeUnmount(() => {
   document.removeEventListener('click', outside)
@@ -63,7 +65,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="test-account-menu relative">
-    <button ref="trigger" type="button" aria-label="Account and settings" :title="label" :aria-expanded="open" :aria-controls="open ? panelId : undefined" class="flex w-full items-center gap-step-sm rounded-lg p-step-sm text-left text-pen-base-default hover:bg-fill-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :class="open ? 'bg-fill-base-selected text-pen-base-selected' : 'bg-fill-base-default'" @click="toggle">
+    <button ref="trigger" type="button" aria-label="Account and settings" :disabled="!mounted" :title="label" :aria-expanded="open" :aria-controls="open ? panelId : undefined" class="flex w-full items-center gap-step-sm rounded-lg p-step-sm text-left text-pen-base-default hover:bg-fill-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :class="open ? 'bg-fill-base-selected text-pen-base-selected' : 'bg-fill-base-default'" @click="toggle">
       <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-edge-base-default bg-fill-base-default text-caption font-semibold" aria-hidden="true">{{ actor ? actor.slice(0, 2).toUpperCase() : 'G' }}</span>
       <span v-if="!props.collapsed" class="min-w-0 flex-1"><span class="block truncate font-medium text-label">{{ label }}</span><span class="block text-caption text-pen-muted-default">{{ actor ? 'Local test identity' : 'Guest' }}</span></span>
       <span v-if="!props.collapsed" aria-hidden="true">{{ open ? '▾' : '›' }}</span>

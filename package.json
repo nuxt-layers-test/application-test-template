@@ -63,11 +63,11 @@
     "nuxt": "4.7.1",
     "vue": "3.5.46",
     "vue-router": "5.6.0",
-    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#cbe6dea4326afc04b935e27a89388bdb2f71cc32",
-    "@nuxt-layers/clock": "github:nuxt-layers/clock#839f6a65659abecd615c87bd25ef5356a6497575",
+    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#a5dc63cb05d99bdf2d38365b63229d9617cc2df0",
+    "@nuxt-layers/clock": "github:nuxt-layers/clock#e687fb39b7723f6f86a97f3f40a64864f8c673b9",
     "pg": "^8.23.1",
     "zod": "^4.6.5",
-    "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#9a43901683fd52ab193b80b7eaa85bf563c042c5"
+    "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#313246a8dad9ebba384c5ff720d88ffff6e4ce49"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

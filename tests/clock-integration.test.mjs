@@ -107,7 +107,10 @@ test('functional navigation uses outline icons in both colour modes', { timeout:
         const page = await context.newPage()
         await page.goto(origin + '/admin')
         await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark && document.documentElement.style.colorScheme === (dark ? 'dark' : 'light'), mode === 'dark')
-        await page.getByRole('button', { name: 'Account and settings' }).click()
+        const account = page.getByRole('button', { name: 'Account and settings' })
+        // Wait for the client session, not only the server-rendered colour mode.
+        await account.and(page.locator('[title="Installation administrator"]')).click()
+        assert.equal(await account.getAttribute('aria-expanded'), 'true')
         const panel = page.getByRole('region', { name: 'Account and settings' })
         for (const [section, label, icon] of [['Appearance', 'Theme Manager', 'appearance'], ['Settings', 'Configuration', 'configuration'], ['Monitoring', 'Clock', 'clock']]) {
           await panel.getByRole('button', { name: section, exact: true }).click()
@@ -190,7 +193,8 @@ test('workspace navigation separates planned business areas from account facilit
       assert.ok(await navigation.getByRole('button', { name: area + ' — planned' }).isDisabled())
     }
     const account = page.getByRole('button', { name: 'Account and settings' })
-    await account.click()
+    await account.and(page.locator('[title="Not signed in"]')).click()
+    assert.equal(await account.getAttribute('aria-expanded'), 'true')
     const panel = page.getByRole('region', { name: 'Account and settings' })
     for (const name of ['Personal', 'Appearance', 'Monitoring', 'Settings', 'Test and Development']) await panel.getByRole('button', { name, exact: true }).waitFor()
     for (const name of ['Profile', 'Identity and Security', 'Accounts']) {

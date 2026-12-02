@@ -166,6 +166,10 @@ test('ordinary Clock GUI works for all local viewers without exposing privileged
         await panel.getByLabel('Disambiguation').selectOption('later')
         await panel.getByText('2026-10-25T01:30:00+00:00[Europe/London] → 2026-10-25T01:30:00Z', { exact: true }).waitFor()
         if (actor === 'admin') {
+          await panel.getByRole('button', { name: 'Simulate provider failure' }).click()
+          await panel.getByText('CLOCK_PROVIDER_UNAVAILABLE', { exact: true }).waitFor()
+          await panel.getByRole('button', { name: 'Restore simulated provider' }).click()
+          await panel.getByText('CLOCK_PROVIDER_UNAVAILABLE', { exact: true }).waitFor({ state: 'hidden' })
           await panel.getByRole('heading', { name: 'Infrastructure UTC assurance' }).waitFor()
         } else {
           await panel.getByText('Infrastructure assurance diagnostics are reserved', { exact: false }).waitFor()

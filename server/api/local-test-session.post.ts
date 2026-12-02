@@ -1,11 +1,14 @@
+import { hostHttpError } from '../utils/host-error-normalisation'
 import { createLocalTestSession, requireLocalSessionMutation } from '../utils/local-test-subject'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   requireLocalSessionMutation(event)
   if (!/^application\/json(?:\s*;|$)/i.test(getRequestHeader(event, 'content-type') ?? '')) {
-    throw createError({ statusCode: 415, statusMessage: 'JSON required' })
+    throw hostHttpError('session.json-required')
   }
-  const body = await readBody<{ actor?: unknown } | null>(event)
+  let body: { actor?: unknown } | null
+  try { body = await readBody<{ actor?: unknown } | null>(event) }
+  catch (error) { throw hostHttpError('session.invalid-body', error) }
   return createLocalTestSession(event, body?.actor)
 })

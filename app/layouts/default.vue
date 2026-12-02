@@ -10,22 +10,19 @@
         </button>
         <button class="test-icon-button rounded-control px-step-xs py-step-2xs test-sidebar__close border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" type="button" aria-label="Close navigation" @click="mobileOpen = false">×</button>
       </div>
-      <nav class="test-nav gap-step-2xs" aria-label="Capability navigation">
-        <NuxtLink to="/admin" aria-label="Dashboard" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" exact-active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
-          <span aria-hidden="true">⌂</span><span v-if="!collapsed || mobileOpen">Dashboard</span>
+      <nav class="test-nav gap-step-2xs" aria-label="Application navigation">
+        <NuxtLink to="/admin" aria-label="Dashboard" title="Dashboard" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" exact-active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
+          <img src="/dashboard-logo.svg" alt="" class="size-6 shrink-0" /><span v-if="!collapsed || mobileOpen">Dashboard</span>
         </NuxtLink>
-        <div class="test-nav__section">
-          <button type="button" class="test-nav__section-toggle gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :aria-expanded="capabilitiesOpen" aria-controls="test-capability-links" @click="capabilitiesOpen = !capabilitiesOpen">
-            <span aria-hidden="true">▦</span><span v-if="!collapsed || mobileOpen">Capabilities</span><span v-if="!collapsed || mobileOpen" aria-hidden="true">{{ capabilitiesOpen ? '⌄' : '›' }}</span>
-          </button>
-          <div v-if="capabilitiesOpen" id="test-capability-links">
-            <NuxtLink v-for="capability in capabilities" :key="capability.path" :to="{ path: capability.path, query: capability.query }" :aria-label="capability.name" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" :class="{'test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected': route.path===capability.path || route.path.startsWith(capability.path+'/')}" @click="mobileOpen = false">
-              <img v-if="capability.logo && !failedLogos[capability.path]" :src="capability.logo" alt="" class="size-6 shrink-0 rounded-control object-contain" @error="failedLogos[capability.path]=true" /><span v-else class="size-6 shrink-0" aria-hidden="true">◈</span><span v-if="!collapsed || mobileOpen">{{ capability.name }}</span>
-            </NuxtLink>
-          </div>
-        </div>
+        <p v-if="!collapsed || mobileOpen" class="px-step-sm pt-step-sm text-caption font-semibold text-pen-muted-default">Application</p>
+        <button v-for="area in businessAreas" :key="area.name" type="button" disabled :aria-label="area.name + ' — planned'" :title="area.name + ' — not yet integrated'" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-muted-default opacity-70">
+          <TestNavigationIcon :name="area.icon" /><span v-if="!collapsed || mobileOpen" class="flex-1">{{ area.name }}</span>
+        </button>
       </nav>
-      <p v-if="!collapsed || mobileOpen" class="test-sidebar__footer text-caption text-pen-muted-default">Local capability testing only</p>
+      <div class="test-sidebar__footer space-y-step-sm">
+        <p v-if="!collapsed || mobileOpen" class="text-caption text-pen-muted-default">Local capability testing only</p>
+        <TestAccountMenu :collapsed="collapsed && !mobileOpen" />
+      </div>
     </aside>
     <button v-if="mobileOpen" class="test-backdrop bg-fill-floor-default opacity-70" type="button" aria-label="Close navigation" @click="mobileOpen = false" />
     <div class="test-content">
@@ -34,11 +31,7 @@
         <NuxtLink to="/" aria-label="Nuxt Layers Test home" class="flex min-w-0 items-center gap-step-sm text-pen-base-default no-underline focus-visible:outline-focus focus-visible:outline-edge-base-focus">
           <TestBrand class="test-toolbar-brand" compact />
         </NuxtLink>
-        <TestDomainNavigation />
-        <div class="ml-auto flex flex-wrap items-center justify-end gap-step-sm">
-          <TestAppearanceMenu />
-          <TestLocalSession />
-        </div>
+        <span class="ml-auto text-caption text-pen-muted-default">Administration workspace</span>
       </header>
       <main id="main-content" class="test-main p-step-md md:p-step-lg">
         <slot />
@@ -48,26 +41,27 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
 const collapsed = ref(false)
 const mobileOpen = ref(false)
-const capabilitiesOpen = ref(true)
-const capabilities = useTestCapabilities()
-const failedLogos = reactive<Record<string,boolean>>({})
+const businessAreas = useTestBusinessAreas()
+const route = useRoute()
+watch(() => route.fullPath, () => { mobileOpen.value = false })
 </script>
 
 <style>
 /* Only positioning and responsive shell mechanics live here; presentation uses public Theme Manager utilities. */
 .test-shell{display:flex;min-height:100dvh}
 .test-sidebar{position:sticky;top:0;display:flex;flex-direction:column;width:16rem;min-width:16rem;height:100dvh;border-right-width:1px;transition:width .2s,min-width .2s;z-index:20}
-.test-sidebar--collapsed{width:4.5rem;min-width:4.5rem}
+.test-sidebar--collapsed{width:4.5rem;min-width:4.5rem;padding-inline:.5rem}
+.test-sidebar--collapsed .test-nav__link{justify-content:center;padding-inline:.25rem}
+.test-sidebar--collapsed .test-account-menu>button{justify-content:center;padding-inline:.25rem}
 .test-brand{display:flex;align-items:center;justify-content:space-between;min-height:2.5rem}
 .test-brand__title{display:flex;align-items:center;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
 .test-icon-button{border-width:1px;cursor:pointer}
-.test-nav{display:grid}
+.test-nav{display:grid;min-height:0;overflow-y:auto}
 .test-nav__link,.test-nav__section-toggle{display:flex;width:100%;align-items:center;border-width:1px;border-color:transparent;text-decoration:none;text-align:left;cursor:pointer;white-space:nowrap}
-.test-nav__section-toggle span:last-child{margin-left:auto}
-.test-sidebar__footer{margin-top:auto}
+.test-nav__link:disabled{cursor:default}
+.test-sidebar__footer{margin-top:auto;min-width:0}
 .test-content{flex:1;min-width:0}
 .test-header{display:flex;align-items:center;flex-wrap:wrap;min-height:3.75rem;border-bottom-width:1px;font-weight:600}
 .test-mobile-toggle,.test-sidebar__close{display:none}

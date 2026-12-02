@@ -115,7 +115,7 @@ test('artefact logos remain served and functional navigation uses outline icons 
         await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark && document.documentElement.style.colorScheme === (dark ? 'dark' : 'light'), mode === 'dark')
         await page.getByRole('button', { name: 'Account and settings' }).click()
         const panel = page.getByRole('region', { name: 'Account and settings' })
-        for (const [section, label, icon] of [['Appearance', 'Theme Manager', 'appearance'], ['Settings', 'Configuration', 'configuration'], ['Test and Development', 'Clock', 'clock']]) {
+        for (const [section, label, icon] of [['Appearance', 'Theme Manager', 'appearance'], ['Settings', 'Configuration', 'configuration'], ['Monitoring', 'Clock', 'clock']]) {
           await panel.getByRole('button', { name: section, exact: true }).click()
           const link = panel.getByRole('link', { name: label, exact: true })
           const svg = link.locator('svg')
@@ -196,18 +196,36 @@ test('workspace navigation separates planned business areas from account facilit
     await account.click()
     const panel = page.getByRole('region', { name: 'Account and settings' })
     for (const name of ['Personal', 'Appearance', 'Monitoring', 'Settings', 'Test and Development']) await panel.getByRole('button', { name, exact: true }).waitFor()
+    for (const name of ['Profile', 'Identity and Security', 'Accounts']) {
+      const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
+      assert.ok(await item.isVisible())
+      assert.ok(await item.isDisabled())
+    }
     await panel.getByRole('button', { name: 'Appearance', exact: true }).click()
+    for (const name of ['UI Components', 'Page Builder']) {
+      const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
+      assert.ok(await item.isVisible())
+      assert.ok(await item.isDisabled())
+    }
     await panel.getByRole('button', { name: 'Theme and colour mode' }).click()
     await panel.getByRole('button', { name: 'dark', exact: true }).click()
     await page.waitForFunction(() => document.documentElement.classList.contains('dark'))
+    await panel.getByRole('button', { name: 'Monitoring', exact: true }).click()
+    for (const name of ['Logging', 'Audit', 'Observability']) {
+      const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
+      assert.ok(await item.isVisible())
+      assert.ok(await item.isDisabled())
+    }
+    assert.ok(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible())
     await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
+    assert.equal(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible(), false)
     assert.equal(await panel.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'), 'false')
     assert.equal(await panel.getByRole('button', { name: 'Capabilities', exact: true }).count(), 0)
     await page.keyboard.press('Escape')
     assert.equal(await account.getAttribute('aria-expanded'), 'false')
     assert.ok(await account.evaluate(el => el === document.activeElement))
     await account.click()
-    await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
+    await panel.getByRole('button', { name: 'Monitoring', exact: true }).click()
     await panel.getByRole('link', { name: 'Clock', exact: true }).click()
     await page.waitForURL('**/clock')
     assert.equal(await account.getAttribute('aria-expanded'), 'false')

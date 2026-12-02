@@ -80,6 +80,8 @@ onBeforeUnmount(() => {
         <div v-show="activeSection === section.name" :id="sectionId + '-' + index" class="space-y-step-2xs pb-step-sm pl-step-sm">
           <template v-if="section.name === 'Personal'">
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="profile" /><span class="flex-1">Profile</span><span class="text-caption">Planned</span></button>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="security" /><span class="flex-1">Identity and Security</span><span class="text-caption">Planned</span></button>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="accounts" /><span class="flex-1">Accounts</span><span class="text-caption">Planned</span></button>
             <NuxtLink v-if="!actor" to="/sign-in" :class="itemClass" @click="close()"><TestNavigationIcon name="sign-in" />Sign in</NuxtLink>
             <button v-else type="button" :class="itemClass" :disabled="signingOut" @click="signOut"><TestNavigationIcon name="sign-out" />{{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
             <p v-if="signOutError" role="alert" class="px-step-sm text-caption text-pen-error-default">Sign-out failed. Try again.</p>
@@ -87,17 +89,20 @@ onBeforeUnmount(() => {
           <template v-else-if="section.name === 'Appearance'">
             <div class="px-step-sm py-step-xs"><TestAppearanceMenu embedded /></div>
             <NuxtLink to="/theme-manager" :class="itemClass" @click="close()"><TestNavigationIcon name="appearance" />Theme Manager</NuxtLink>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="components" /><span class="flex-1">UI Components</span><span class="text-caption">Planned</span></button>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="page-builder" /><span class="flex-1">Page Builder</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else-if="section.name === 'Monitoring'">
-            <p class="px-step-sm py-step-xs text-caption text-pen-muted-default">Operational monitoring is not yet integrated.</p>
+            <NuxtLink to="/clock" :class="itemClass" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="logging" /><span class="flex-1">Logging</span><span class="text-caption">Planned</span></button>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="audit" /><span class="flex-1">Audit</span><span class="text-caption">Planned</span></button>
+            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="observability" /><span class="flex-1">Observability</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else-if="section.name === 'Settings'">
             <NuxtLink v-if="canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" @click="close()"><TestNavigationIcon name="configuration" />Configuration</NuxtLink>
             <p v-else class="px-step-sm py-step-xs text-caption text-pen-muted-default">Configuration management requires an authorised test identity.</p>
-            <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="settings" /><span class="flex-1">Personal preferences</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else>
-            <NuxtLink to="/clock" :class="itemClass" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
             <NuxtLink v-if="!canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" @click="close()"><TestNavigationIcon name="configuration" />Configuration access test</NuxtLink>
             <NuxtLink v-if="actor" to="/sign-in" :class="itemClass" @click="close()"><TestNavigationIcon name="switch" />Switch test identity</NuxtLink>
             <div class="px-step-sm py-step-xs"><p class="mb-step-xs text-caption text-pen-muted-default">Test environments</p><TestDomainNavigation /></div>

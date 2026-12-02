@@ -4,7 +4,6 @@ const { data, status, error } = useTestLocalSession()
 const configurationTarget = useTestConfigurationTarget()
 const route = useRoute()
 const open = ref(false)
-const isDevelopment = import.meta.dev
 const sections = [
   { name: 'Personal', icon: 'profile' },
   { name: 'Appearance', icon: 'appearance' },
@@ -104,7 +103,6 @@ onBeforeUnmount(() => {
             <p v-else class="px-step-sm py-step-xs text-caption text-pen-muted-default">Configuration management requires an authorised test identity.</p>
           </template>
           <template v-else>
-            <NuxtLink v-if="isDevelopment" to="/error-normalisation" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="error-normalisation" />Error Normalisation</NuxtLink>
             <NuxtLink v-if="!canManageConfiguration" :to="{ path: '/configuration', query: configurationTarget }" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="configuration" />Configuration access test</NuxtLink>
             <NuxtLink v-if="actor" to="/sign-in" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="switch" />Switch test identity</NuxtLink>
             <div class="px-step-sm py-step-xs"><p class="mb-step-xs text-caption text-pen-muted-default">Test environments</p><TestDomainNavigation /></div>

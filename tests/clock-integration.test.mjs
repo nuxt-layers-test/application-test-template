@@ -95,17 +95,12 @@ test('local session rejects wrong token and spoofed Host', async () => {
   assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3000', { 'x-forwarded-host': 'localhost:3000' })), 'forwarded Host cannot override foreign Host')
 })
 
-test('artefact-owned logos load in capability navigation and dashboard in both colour modes', { timeout: 60000 }, async () => {
-  const capabilities = [
-    { name: 'Configuration', logo: '/configuration-logo.png' },
-    { name: 'Clock', logo: '/clock-logo.png' },
-  ]
-  for (const { logo } of capabilities) {
+test('artefact logos remain served and functional navigation uses outline icons in both colour modes', { timeout: 60000 }, async () => {
+  for (const logo of ['/configuration-logo.png', '/clock-logo.png']) {
     const response = await fetch(origin + logo, { signal: AbortSignal.timeout(10000) })
     assert.equal(response.status, 200, logo)
-    assert.match(response.headers.get('content-type') ?? '', /^image\/png\b/i)
-    const bytes = Buffer.from(await response.arrayBuffer())
-    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', logo)
+    assert.match(response.headers.get('content-type') ?? '', /^image\\/png\\b/i)
+    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   }
   const browser = await chromium.launch({ channel: 'msedge' })
   try {
@@ -113,23 +108,22 @@ test('artefact-owned logos load in capability navigation and dashboard in both c
       const context = await browser.newContext({ colorScheme: mode, viewport: { width: 1280, height: 900 } })
       try {
         await context.addCookies([{ name: 'test-colour-mode', value: mode, url: origin }])
+        const session = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor: 'admin' } })
+        assert.equal(session.status(), 200)
         const page = await context.newPage()
-        await page.goto(origin + '/capabilities')
+        await page.goto(origin + '/admin')
         await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark && document.documentElement.style.colorScheme === (dark ? 'dark' : 'light'), mode === 'dark')
         await page.getByRole('button', { name: 'Account and settings' }).click()
-        await page.getByRole('button', { name: 'Capabilities', exact: true }).click()
-        const navigation = page.getByRole('navigation', { name: 'Capability navigation' })
-        for (const { name, logo } of capabilities) {
-          const sidebarImage = navigation.getByRole('link', { name, exact: true }).locator('img')
-          const dashboardImage = page.getByRole('heading', { name, exact: true }).locator('img')
-          for (const image of [sidebarImage, dashboardImage]) {
-            await image.waitFor({ state: 'visible' })
-            assert.equal(await image.getAttribute('src'), logo)
-            await image.evaluate(async element => {
-              await element.decode()
-              if (!element.naturalWidth || !element.naturalHeight) throw new Error('Logo has no decoded dimensions')
-            })
-          }
+        const panel = page.getByRole('region', { name: 'Account and settings' })
+        for (const [section, label, icon] of [['Appearance', 'Theme Manager', 'appearance'], ['Settings', 'Configuration', 'configuration'], ['Test and Development', 'Clock', 'clock']]) {
+          await panel.getByRole('button', { name: section, exact: true }).click()
+          const link = panel.getByRole('link', { name: label, exact: true })
+          const svg = link.locator('svg')
+          await svg.waitFor({ state: 'visible' })
+          assert.equal(await svg.getAttribute('data-navigation-icon'), icon)
+          assert.equal(await svg.getAttribute('stroke'), 'currentColor')
+          assert.equal(await svg.getAttribute('width'), '20')
+          assert.equal(await link.locator('img').count(), 0)
         }
       } finally { await context.close() }
     }
@@ -193,23 +187,27 @@ test('workspace navigation separates planned business areas from account facilit
     await page.goto(origin + '/admin')
     const navigation = page.getByRole('navigation', { name: 'Application navigation' })
     const dashboard = navigation.getByRole('link', { name: 'Dashboard' })
-    assert.equal(await dashboard.locator('img').getAttribute('src'), '/dashboard-logo.svg')
+    assert.equal(await dashboard.locator('svg').getAttribute('data-navigation-icon'), 'dashboard')
+    assert.equal(await page.getByRole('link', { name: 'Open capability directory' }).count(), 0)
     for (const area of ['eCommerce', 'Marketing', 'Logistics', 'Organisations']) {
       assert.ok(await navigation.getByRole('button', { name: area + ' — planned' }).isDisabled())
     }
     const account = page.getByRole('button', { name: 'Account and settings' })
     await account.click()
     const panel = page.getByRole('region', { name: 'Account and settings' })
-    await panel.getByRole('button', { name: 'Appearance' }).click()
+    for (const name of ['Personal', 'Appearance', 'Monitoring', 'Settings', 'Test and Development']) await panel.getByRole('button', { name, exact: true }).waitFor()
+    await panel.getByRole('button', { name: 'Appearance', exact: true }).click()
+    await panel.getByRole('button', { name: 'Theme and colour mode' }).click()
     await panel.getByRole('button', { name: 'dark', exact: true }).click()
     await page.waitForFunction(() => document.documentElement.classList.contains('dark'))
-    await panel.getByRole('button', { name: 'Capabilities', exact: true }).click()
-    assert.equal(await panel.getByRole('button', { name: 'Capabilities', exact: true }).locator('img').getAttribute('src'), '/capabilities-logo.svg')
+    await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
+    assert.equal(await panel.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'), 'false')
+    assert.equal(await panel.getByRole('button', { name: 'Capabilities', exact: true }).count(), 0)
     await page.keyboard.press('Escape')
     assert.equal(await account.getAttribute('aria-expanded'), 'false')
     assert.ok(await account.evaluate(el => el === document.activeElement))
     await account.click()
-    await panel.getByRole('button', { name: 'Capabilities', exact: true }).click()
+    await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
     await panel.getByRole('link', { name: 'Clock', exact: true }).click()
     await page.waitForURL('**/clock')
     assert.equal(await account.getAttribute('aria-expanded'), 'false')

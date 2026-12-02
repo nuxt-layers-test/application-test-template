@@ -113,3 +113,21 @@ test('artefact-owned logos load in capability navigation and dashboard in both c
     }
   } finally { await browser.close() }
 })
+
+test('displayed assurance and required UTC reading share one validated evidence snapshot', async () => {
+  const actual = await get('/api/utc-evidence', 'admin')
+  assert.equal(actual.status, 200)
+  assert.match(actual.cache ?? '', /no-store/)
+  const { status, evidence, reading, checkedAt } = actual.body
+  assert.ok(Number.isFinite(Date.parse(checkedAt)))
+  if (status === 'publisher-reports-trusted') {
+    assert.ok(evidence && reading)
+    assert.equal(reading.assurance, 'desktop-policy-qualified')
+    assert.equal(reading.observedAt, evidence.observedAt)
+    assert.equal(reading.validUntil, evidence.validUntil)
+    assert.equal(reading.policyRevision, evidence.appliedPolicyRevision)
+    assert.equal(reading.uncertaintyMilliseconds, evidence.uncertaintyMilliseconds)
+    assert.ok(Date.parse(reading.instant) >= Date.parse(evidence.observedAt))
+    assert.ok(Date.parse(reading.instant) < Date.parse(evidence.validUntil))
+  } else assert.equal(reading, null)
+})

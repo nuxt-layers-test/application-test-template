@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { request } from 'node:http'
+import { chromium } from 'playwright'
 
 const origin = 'http://127.0.0.1:3109'
 const token = process.env.APPLICATION_TEST_TOKEN
@@ -72,4 +73,43 @@ test('local session rejects wrong token and spoofed Host', async () => {
   assert.equal(await rawHostStatus('127.0.0.1:3109'), 200, 'raw HTTP control')
   assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109')), 'foreign Host must be rejected')
   assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109', { 'x-forwarded-host': '127.0.0.1:3109' })), 'forwarded Host cannot override foreign Host')
+})
+
+test('artefact-owned logos load in capability navigation and dashboard in both colour modes', { timeout: 60000 }, async () => {
+  const capabilities = [
+    { name: 'Configuration', logo: '/configuration-logo.png' },
+    { name: 'Clock', logo: '/clock-logo.png' },
+  ]
+  for (const { logo } of capabilities) {
+    const response = await fetch(origin + logo, { signal: AbortSignal.timeout(10000) })
+    assert.equal(response.status, 200, logo)
+    assert.match(response.headers.get('content-type') ?? '', /^image\/png\b/i)
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', logo)
+  }
+  const browser = await chromium.launch({ channel: 'msedge' })
+  try {
+    for (const mode of ['light', 'dark']) {
+      const context = await browser.newContext({ colorScheme: mode, viewport: { width: 1280, height: 900 } })
+      try {
+        await context.addCookies([{ name: 'test-colour-mode', value: mode, url: origin }])
+        const page = await context.newPage()
+        await page.goto(origin + '/admin')
+        await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark && document.documentElement.style.colorScheme === (dark ? 'dark' : 'light'), mode === 'dark')
+        const navigation = page.getByRole('navigation', { name: 'Capability navigation' })
+        for (const { name, logo } of capabilities) {
+          const sidebarImage = navigation.getByRole('link', { name, exact: true }).locator('img')
+          const dashboardImage = page.getByRole('heading', { name, exact: true }).locator('img')
+          for (const image of [sidebarImage, dashboardImage]) {
+            await image.waitFor({ state: 'visible' })
+            assert.equal(await image.getAttribute('src'), logo)
+            await image.evaluate(async element => {
+              await element.decode()
+              if (!element.naturalWidth || !element.naturalHeight) throw new Error('Logo has no decoded dimensions')
+            })
+          }
+        }
+      } finally { await context.close() }
+    }
+  } finally { await browser.close() }
 })

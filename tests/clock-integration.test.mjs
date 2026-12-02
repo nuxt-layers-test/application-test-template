@@ -188,6 +188,9 @@ test('workspace navigation separates planned business areas from account facilit
     const navigation = page.getByRole('navigation', { name: 'Application navigation' })
     const dashboard = navigation.getByRole('link', { name: 'Dashboard' })
     assert.equal(await dashboard.locator('svg').getAttribute('data-navigation-icon'), 'dashboard')
+    assert.equal(await dashboard.getAttribute('aria-current'), 'page')
+    assert.ok(await dashboard.evaluate(el => el.classList.contains('bg-fill-base-selected') && !el.classList.contains('bg-fill-primary-selected')))
+    assert.equal(await dashboard.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
     assert.equal(await page.getByRole('link', { name: 'Open capability directory' }).count(), 0)
     for (const area of ['eCommerce', 'Marketing', 'Logistics', 'Organisations']) {
       assert.ok(await navigation.getByRole('button', { name: area + ' — planned' }).isDisabled())
@@ -210,6 +213,10 @@ test('workspace navigation separates planned business areas from account facilit
     await panel.getByRole('button', { name: 'Theme and colour mode' }).click()
     await panel.getByRole('button', { name: 'dark', exact: true }).click()
     await page.waitForFunction(() => document.documentElement.classList.contains('dark'))
+    for (const element of [dashboard, account, panel.getByRole('button', { name: 'Appearance', exact: true })]) {
+      assert.equal(await element.evaluate(el => getComputedStyle(el).borderTopWidth), '0px')
+      assert.ok(await element.evaluate(el => el.classList.contains('bg-fill-base-selected')))
+    }
     await panel.getByRole('button', { name: 'Monitoring', exact: true }).click()
     for (const name of ['Logging', 'Audit', 'Observability']) {
       const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
@@ -229,6 +236,7 @@ test('workspace navigation separates planned business areas from account facilit
     await panel.getByRole('link', { name: 'Clock', exact: true }).click()
     await page.waitForURL('**/clock')
     assert.equal(await account.getAttribute('aria-expanded'), 'false')
+    assert.equal(await dashboard.getAttribute('aria-current'), null)
     await page.locator('.clock-diagnostics time').first().waitFor({ state: 'visible' })
     await page.getByRole('button', { name: 'Collapse sidebar' }).click()
     await account.click()

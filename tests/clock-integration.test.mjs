@@ -99,7 +99,7 @@ test('artefact logos remain served and functional navigation uses outline icons 
   for (const logo of ['/configuration-logo.png', '/clock-logo.png']) {
     const response = await fetch(origin + logo, { signal: AbortSignal.timeout(10000) })
     assert.equal(response.status, 200, logo)
-    assert.match(response.headers.get('content-type') ?? '', /^image\\/png\\b/i)
+    assert.match(response.headers.get('content-type') ?? '', /^image\/png\b/i)
     assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   }
   const browser = await chromium.launch({ channel: 'msedge' })

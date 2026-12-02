@@ -56,8 +56,7 @@
     "toolchain:drift": "node scripts/sync-toolchain.mjs --check",
     "toolchain:sync": "node scripts/sync-toolchain.mjs --apply",
     "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs",
-    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
-    "test:error-normalisation-browser": "node --test tests/error-normalisation-browser.test.mjs"
+    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",

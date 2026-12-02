@@ -4,18 +4,19 @@ const token = process.env.APPLICATION_TEST_TOKEN
 const actor = process.argv[2] ?? 'alice'
 if (!/^[a-f0-9]{64}$/.test(token ?? '') || !['admin', 'alice', 'bob', 'reader', 'outsider'].includes(actor)) throw new Error('Initialise the local session with pnpm dev:session and select admin, alice, bob, reader or outsider.')
 const origin = 'http://localhost:3000'
-const query = actor === 'admin' ? '?scope=platform' : '?scope=group&groupId=01900000-0000-7000-8000-000000000001'
+const query = actor === 'admin' ? '?scope=platform' : '?scope=group&groupId=01900000-0000-7000-8000-00000000000' + (actor === 'outsider' ? '2' : '1')
 const settings = '/configuration' + query
 const adminApi = '/api/configuration/admin' + query
 const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': actor }
-const manager = actor === 'admin' || actor === 'alice' || actor === 'bob'
+const manager = actor === 'admin' || actor === 'alice' || actor === 'bob' || actor === 'outsider'
 async function preflight(path, expected) {
   const response = await fetch(origin + path, { headers, redirect: 'error', signal: AbortSignal.timeout(10000) })
   console.log('HTTP preflight ' + path.split('?')[0] + ': ' + response.status)
   if (expected !== undefined && response.status !== expected) throw new Error('Unexpected status for ' + path.split('?')[0] + '; expected ' + expected)
   if (response.status === 401) throw new Error('Local test session rejected by ' + path.split('?')[0])
 }
-await preflight('/api/utc-evidence', 200)
+await preflight('/api/clock-sample', 200)
+await preflight('/api/utc-evidence', actor === 'admin' ? 200 : 403)
 await preflight(adminApi, manager ? 200 : undefined)
 const browser = await chromium.launch({ channel: 'msedge', headless: false })
 try {

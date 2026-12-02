@@ -6,5 +6,5 @@ export function useTestConfigurationTarget() {
   const { data } = useTestLocalSession()
   return computed(() => data.value?.actor === 'admin'
     ? { scope: 'platform' }
-    : { scope: 'group', groupId: '01900000-0000-7000-8000-000000000001' })
+    : { scope: 'group', groupId: data.value?.actor === 'outsider' ? '01900000-0000-7000-8000-000000000002' : '01900000-0000-7000-8000-000000000001' })
 }

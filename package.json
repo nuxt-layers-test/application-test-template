@@ -55,7 +55,9 @@
     "toolchain:verify": "node scripts/verify-toolchain.mjs",
     "toolchain:drift": "node scripts/sync-toolchain.mjs --check",
     "toolchain:sync": "node scripts/sync-toolchain.mjs --apply",
-    "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs"
+    "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs",
+    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
+    "test:error-normalisation-browser": "node --test tests/error-normalisation-browser.test.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master",
@@ -65,7 +67,8 @@
     "@nuxt-layers/configuration": "github:nuxt-layers/configuration#cbe6dea4326afc04b935e27a89388bdb2f71cc32",
     "@nuxt-layers/clock": "github:nuxt-layers/clock#839f6a65659abecd615c87bd25ef5356a6497575",
     "pg": "^8.23.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#a879be8c7b026d52ee6d443e5e21bf6cb6dacadc"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

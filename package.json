@@ -68,7 +68,7 @@
     "@nuxt-layers/clock": "github:nuxt-layers/clock#839f6a65659abecd615c87bd25ef5356a6497575",
     "pg": "^8.23.1",
     "zod": "^4.6.5",
-    "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#a879be8c7b026d52ee6d443e5e21bf6cb6dacadc"
+    "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#9a43901683fd52ab193b80b7eaa85bf563c042c5"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

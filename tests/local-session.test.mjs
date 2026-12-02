@@ -10,7 +10,9 @@ const login = (actor, headers = {}) => send(endpoint, { method: 'POST', headers:
 const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0]
 
 test('local session supports ordinary browser requests, actor isolation, rotation and revocation', async () => {
-  assert.equal((await send('/api/clock-sample')).status, 401)
+  const anonymous = await send('/api/clock-sample')
+  assert.equal(anonymous.status, 200)
+  assert.equal((await anonymous.json()).preferenceSource, 'clock-defaults')
   assert.equal((await login('alice', { Origin: 'http://example.invalid' })).status, 403)
   assert.equal((await login('alice', { Origin: 'http://127.0.0.1:3000' })).status, 403)
   assert.equal((await login('alice', { Origin: 'http://localhost:3109' })).status, 403)
@@ -33,16 +35,19 @@ test('local session supports ordinary browser requests, actor isolation, rotatio
   assert.deepEqual(await status.json(), { actor: 'alice', synthetic: true })
   assert.equal((await send('/api/configuration/admin?scope=group&groupId=' + group, { headers })).status, 200)
   assert.equal((await send('/api/clock-sample', { headers })).status, 200)
-  assert.equal((await send('/api/utc-evidence', { headers })).status, 200)
+  assert.equal((await send('/api/utc-evidence', { headers })).status, 403)
   assert.equal((await send('/api/clock-sample', { headers: { ...headers, 'x-configuration-test-actor': 'alice', 'x-configuration-test-token': '0'.repeat(64) } })).status, 401)
   assert.equal((await send(endpoint, { method: 'DELETE', headers: { ...headers, Origin: 'http://example.invalid' } })).status, 403)
   const switched = await login('outsider', headers)
   assert.equal(switched.status, 200)
   const second = cookieOf(switched)
   assert.ok(second && second !== first)
-  assert.equal((await send('/api/clock-sample', { headers })).status, 401)
-  assert.equal((await send('/api/clock-sample', { headers: { Cookie: second } })).status, 403)
-  assert.equal((await send('/api/clock-sample', { headers: { Cookie: first.replace(/=[a-f0-9]+$/, '=' + '0'.repeat(64)) } })).status, 401)
+  assert.equal((await send('/api/utc-evidence', { headers })).status, 401)
+  const revoked = await send('/api/clock-sample', { headers })
+  assert.equal(revoked.status, 200)
+  assert.equal((await revoked.json()).preferenceSource, 'clock-defaults')
+  assert.equal((await send('/api/clock-sample', { headers: { Cookie: second } })).status, 200)
+  assert.equal((await send('/api/utc-evidence', { headers: { Cookie: first.replace(/=[a-f0-9]+$/, '=' + '0'.repeat(64)) } })).status, 401)
   assert.equal((await send(endpoint, { method: 'DELETE', headers: { Cookie: second, Origin: origin } })).status, 200)
   assert.equal((await send('/api/utc-evidence', { headers: { Cookie: second } })).status, 401)
 })
@@ -92,7 +97,11 @@ test('installation administrator has platform authority without tenant business 
     const actorCookie = cookieOf(response)
     assert.ok(actorCookie)
     try {
-      assert.equal((await send('/api/configuration/admin?scope=platform', { headers: { Cookie: actorCookie } })).status, 403)
+      const actorHeaders = { Cookie: actorCookie }
+      assert.equal((await send('/api/configuration/admin?scope=platform', { headers: actorHeaders })).status, 403)
+      assert.equal((await send('/api/clock-sample', { headers: actorHeaders })).status, 200)
+      assert.equal((await send('/api/utc-evidence', { headers: actorHeaders })).status, 403)
+      assert.equal((await send('/api/utc-now', { headers: actorHeaders })).status, 403)
     } finally {
       await send(endpoint, { method: 'DELETE', headers: { Cookie: actorCookie, Origin: origin } })
     }

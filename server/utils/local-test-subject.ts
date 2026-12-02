@@ -5,7 +5,7 @@ type RequestEvent = Parameters<typeof getRequestHeader>[0]
 type Actor = keyof typeof actors
 type Session = { actor: Actor, authenticatedAt: string, expiresAt: number }
 
-const origin = 'http://127.0.0.1:3109'
+const origin = 'http://localhost:3000'
 const cookieName = 'nuxt-layers-application-test-session'
 const lifetime = 8 * 60 * 60
 const sessions = new Map<string, Session>()
@@ -23,7 +23,7 @@ function isActor(value: unknown): value is Actor {
 // Never trust forwarded host or address headers. Nitro dev transport can omit
 // the socket address; the listener itself must remain bound to loopback.
 function isLocalDevelopment(event: RequestEvent) {
-  if (process.env.NODE_ENV !== 'development' || getRequestHeader(event, 'host') !== '127.0.0.1:3109') return false
+  if (process.env.NODE_ENV !== 'development' || getRequestHeader(event, 'host') !== new URL(origin).host) return false
   const peer = getRequestIP(event, { xForwardedFor: false })
   return !peer || ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer)
 }
@@ -75,7 +75,7 @@ export function createLocalTestSession(event: RequestEvent, actor: unknown) {
   if (sessions.size >= 256) throw createError({ statusCode: 503, statusMessage: 'Local session capacity reached; restart development server' })
   const id = randomBytes(32).toString('hex')
   sessions.set(id, { actor, authenticatedAt: new Date(now).toISOString(), expiresAt: now + lifetime * 1000 })
-  // HTTP only because this development listener is literal loopback HTTP.
+  // HTTP only because this development listener is loopback HTTP.
   // No Domain attribute; never expose the opaque credential to client JS.
   setCookie(event, cookieName, id, { httpOnly: true, sameSite: 'strict', path: '/', maxAge: lifetime })
   return { actor, synthetic: true as const }

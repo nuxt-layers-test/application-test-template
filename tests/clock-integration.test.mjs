@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { request } from 'node:http'
 import { chromium } from 'playwright'
 
-const origin = 'http://127.0.0.1:3109'
+const origin = 'http://localhost:3000'
 const token = process.env.APPLICATION_TEST_TOKEN
 assert.match(token ?? '', /^[a-f0-9]{64}$/)
 const group = '01900000-0000-7000-8000-000000000001'
@@ -70,9 +70,9 @@ test('local session rejects wrong token and spoofed Host', async () => {
   const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice' }
   const badToken = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, 'x-configuration-test-token': '0'.repeat(64) }, signal: AbortSignal.timeout(10000) })
   assert.equal(badToken.status, 401)
-  assert.equal(await rawHostStatus('127.0.0.1:3109'), 200, 'raw HTTP control')
-  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109')), 'foreign Host must be rejected')
-  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3109', { 'x-forwarded-host': '127.0.0.1:3109' })), 'forwarded Host cannot override foreign Host')
+  assert.equal(await rawHostStatus('localhost:3000'), 200, 'raw HTTP control')
+  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3000')), 'foreign Host must be rejected')
+  assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3000', { 'x-forwarded-host': 'localhost:3000' })), 'forwarded Host cannot override foreign Host')
 })
 
 test('artefact-owned logos load in capability navigation and dashboard in both colour modes', { timeout: 60000 }, async () => {

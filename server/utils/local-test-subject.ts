@@ -102,3 +102,13 @@ export async function requireLocalInstallationAdministrator(event: unknown) {
   if (!isInstallationAdministrator(subject.identityId)) throw createError({ statusCode: 403, statusMessage: 'Installation administrator required' })
   return subject
 }
+
+/** Public ordinary-time requests still respect the local-only test host boundary. */
+export async function resolveLocalClockViewer(event: RequestEvent) {
+  if (!isLocalDevelopment(event)) throw createError({ statusCode: 403, statusMessage: 'Local development request required' })
+  const subject = await resolveLocalTestSubject(event)
+  if (!subject && (getRequestHeader(event, 'x-configuration-test-token') !== undefined || getRequestHeader(event, 'x-configuration-test-actor') !== undefined)) {
+    throw createError({ statusCode: 401, statusMessage: 'Invalid local test credentials' })
+  }
+  return subject
+}

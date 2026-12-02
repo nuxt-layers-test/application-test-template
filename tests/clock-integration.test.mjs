@@ -27,13 +27,29 @@ test('real persisted group time zone reaches the artefact-owned Clock surface', 
   assert.equal(clock.body.preferenceSource, 'host-resolved')
   assert.equal(clock.body.preferences.timeZone, 'Europe/London')
   assert.equal(clock.body.assurance, 'not-verified')
-  assert.equal((await get('/api/clock-sample', 'outsider')).status, 403)
-  assert.equal((await get('/api/clock-sample')).status, 401)
+  for (const actor of ['bob', 'reader']) {
+    const sample = await get('/api/clock-sample', actor)
+    assert.equal(sample.status, 200)
+    assert.deepEqual(sample.body.preferences, clock.body.preferences)
+  }
+  const other = await get('/api/configuration/admin?scope=group&groupId=01900000-0000-7000-8000-000000000002', 'outsider')
+  assert.equal(other.status, 200)
+  const outsider = await get('/api/clock-sample', 'outsider')
+  assert.equal(outsider.status, 200)
+  assert.equal(outsider.body.preferenceSource, 'host-resolved')
+  assert.equal(outsider.body.preferences.timeZone, other.body.inForce.values['clock.time-zone'])
+  assert.equal((await get('/api/configuration/admin?scope=group&groupId=' + group, 'outsider')).status, 403)
+  const anonymous = await get('/api/clock-sample')
+  assert.equal(anonymous.status, 200)
+  assert.equal(anonymous.body.preferenceSource, 'clock-defaults')
+  assert.equal(anonymous.body.preferences.timeZone, 'UTC')
+  assert.equal(anonymous.body.assurance, 'not-verified')
+  assert.equal((await get('/api/configuration/admin?scope=group&groupId=' + group, 'reader')).status, 403)
 })
 test('required UTC endpoint either proves a current policy-qualified reading or fails closed', async () => {
   const expected = process.env.APPLICATION_TEST_EXPECT_UTC
   assert.ok(['qualified', 'unavailable'].includes(expected), 'Set APPLICATION_TEST_EXPECT_UTC explicitly')
-  const actual = await get('/api/utc-now', 'alice')
+  const actual = await get('/api/utc-now', 'admin')
   assert.equal(actual.status, expected === 'qualified' ? 200 : 503)
   assert.match(actual.cache ?? '', /no-store/)
   if (expected === 'qualified') {
@@ -46,6 +62,10 @@ test('required UTC endpoint either proves a current policy-qualified reading or 
   } else assert.equal(actual.body.instant, undefined)
   assert.equal((await get('/api/utc-now')).status, 401)
   assert.equal((await get('/api/utc-evidence')).status, 401)
+  for (const actor of ['alice', 'bob', 'reader', 'outsider']) {
+    assert.equal((await get('/api/utc-evidence', actor)).status, 403)
+    assert.equal((await get('/api/utc-now', actor)).status, 403)
+  }
 })
 
 // Use the raw HTTP client for Host tests: fetch may normalise the Host
@@ -54,7 +74,7 @@ function rawHostStatus(host, extra = {}) {
   return new Promise((resolve, reject) => {
     const req = request(origin + '/api/utc-evidence', {
       method: 'GET',
-      headers: { Host: host, 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice', ...extra },
+      headers: { Host: host, 'x-configuration-test-token': token, 'x-configuration-test-actor': 'admin', ...extra },
       signal: AbortSignal.timeout(10000),
     }, response => {
       response.resume()
@@ -67,7 +87,7 @@ function rawHostStatus(host, extra = {}) {
 }
 
 test('local session rejects wrong token and spoofed Host', async () => {
-  const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': 'alice' }
+  const headers = { 'x-configuration-test-token': token, 'x-configuration-test-actor': 'admin' }
   const badToken = await fetch(origin + '/api/utc-evidence', { headers: { ...headers, 'x-configuration-test-token': '0'.repeat(64) }, signal: AbortSignal.timeout(10000) })
   assert.equal(badToken.status, 401)
   assert.equal(await rawHostStatus('localhost:3000'), 200, 'raw HTTP control')
@@ -130,4 +150,35 @@ test('displayed assurance and required UTC reading share one validated evidence 
     assert.ok(Date.parse(reading.instant) >= Date.parse(evidence.observedAt))
     assert.ok(Date.parse(reading.instant) < Date.parse(evidence.validUntil))
   } else assert.equal(reading, null)
+})
+
+test('ordinary Clock GUI works for all local viewers without exposing privileged diagnostics', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ channel: 'msedge' })
+  try {
+    for (const actor of [null, 'reader', 'outsider', 'alice', 'bob', 'admin']) {
+      const context = await browser.newContext()
+      try {
+        const page = await context.newPage()
+        if (actor) {
+          const response = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor } })
+          assert.equal(response.status(), 200)
+        }
+        await page.goto(origin + '/clock')
+        const panel = page.locator('.clock-diagnostics')
+        await panel.locator('time').first().waitFor({ state: 'visible' })
+        assert.match(await panel.locator('time').first().getAttribute('datetime'), /Z$/)
+        await panel.getByLabel('Time zone', { exact: true }).selectOption('Asia/Tokyo')
+        await panel.getByRole('button', { name: 'Autumn overlap' }).click()
+        await panel.getByText('CLOCK_AMBIGUOUS_LOCAL_TIME', { exact: true }).waitFor()
+        await panel.getByLabel('Disambiguation').selectOption('later')
+        await panel.getByText('2026-10-25T01:30:00+00:00[Europe/London] → 2026-10-25T01:30:00Z', { exact: true }).waitFor()
+        if (actor === 'admin') {
+          await panel.getByRole('heading', { name: 'Infrastructure UTC assurance' }).waitFor()
+        } else {
+          await panel.getByText('Infrastructure assurance diagnostics are reserved', { exact: false }).waitFor()
+          assert.equal(await panel.getByRole('heading', { name: 'Infrastructure UTC assurance' }).count(), 0)
+        }
+      } finally { await context.close() }
+    }
+  } finally { await browser.close() }
 })

@@ -1,20 +1,26 @@
 import { readClockDiagnosticSample } from '@nuxt-layers/clock/diagnostics-server'
-import { ConfigurationFailure, CONFIGURATION_ERROR_STATUS } from '@nuxt-layers/configuration/contracts'
 import { preferences } from '../../shared/clock-preferences'
-import { groupA, tenantA, isInstallationAdministrator } from '../utils/acceptance-fixtures'
-import { resolveLocalTestSubject } from '../utils/local-test-subject'
+import { actors, groupA, tenantA, groupB, tenantB, isInstallationAdministrator } from '../utils/acceptance-fixtures'
+import { resolveLocalClockViewer } from '../utils/local-test-subject'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
-  const subject = await resolveLocalTestSubject(event)
-  if (!subject) throw createError({ statusCode: 401, statusMessage: 'Local test session required' })
+  const subject = await resolveLocalClockViewer(event)
+  // Anonymous viewers never receive member-visible preferences.
+  const target = !subject || isInstallationAdministrator(subject.identityId)
+    ? { subject, tenantId: null }
+    : subject.identityId === actors.outsider
+      ? { subject, tenantId: tenantB, groupId: groupB }
+      : { subject, tenantId: tenantA, groupId: groupA }
   try {
-    const answer = await readConfigurationForViewer(isInstallationAdministrator(subject.identityId)
-      ? { subject, tenantId: null }
-      : { subject, tenantId: tenantA, groupId: groupA })
-    if (!answer) throw new ConfigurationFailure('unavailable')
-    return readClockDiagnosticSample({ preferences: preferences(answer.values) })
-  } catch (error) {
-    throw createError({ statusCode: error instanceof ConfigurationFailure ? CONFIGURATION_ERROR_STATUS[error.code] : 503, statusMessage: 'Configuration context unavailable' })
+    const answer = await readConfigurationForViewer(target)
+    if (answer && Object.keys(answer.values).some(key => key.startsWith('clock.'))) {
+      return readClockDiagnosticSample({ preferences: preferences(answer.values) })
+    }
+  } catch {
+    // Ordinary time remains available without Configuration; never substitute
+    // another viewer's protected preferences.
   }
+  // Explicitly labelled clock-defaults, never a fallback for required UTC.
+  return readClockDiagnosticSample()
 })

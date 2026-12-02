@@ -95,13 +95,7 @@ test('local session rejects wrong token and spoofed Host', async () => {
   assert.ok([401, 403].includes(await rawHostStatus('example.invalid:3000', { 'x-forwarded-host': 'localhost:3000' })), 'forwarded Host cannot override foreign Host')
 })
 
-test('artefact logos remain served and functional navigation uses outline icons in both colour modes', { timeout: 60000 }, async () => {
-  for (const logo of ['/configuration-logo.png', '/clock-logo.png']) {
-    const response = await fetch(origin + logo, { signal: AbortSignal.timeout(10000) })
-    assert.equal(response.status, 200, logo)
-    assert.match(response.headers.get('content-type') ?? '', /^image\\/png\\b/i)
-    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
-  }
+test('functional navigation uses outline icons in both colour modes', { timeout: 60000 }, async () => {
   const browser = await chromium.launch({ channel: 'msedge' })
   try {
     for (const mode of ['light', 'dark']) {

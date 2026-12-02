@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   devServer: { host: '127.0.0.1', port: 3109 },
   extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock'],
   css: ['~/assets/css/capabilities.css'],
-  configuration: { signIn: '/admin' },
+  configuration: { signIn: '/sign-in' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
   routeRules: { '/configuration': { ssr: false }, '/configuration/**': { ssr: false } },
   // Nuxt's serial builders add the legacy option after assembling Vite configuration.

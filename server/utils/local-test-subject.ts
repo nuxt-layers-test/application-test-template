@@ -1,5 +1,14 @@
-import { timingSafeEqual } from 'node:crypto'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { actors } from './acceptance-fixtures'
+
+type RequestEvent = Parameters<typeof getRequestHeader>[0]
+type Actor = keyof typeof actors
+type Session = { actor: Actor, authenticatedAt: string, expiresAt: number }
+
+const origin = 'http://127.0.0.1:3109'
+const cookieName = 'nuxt-layers-application-test-session'
+const lifetime = 8 * 60 * 60
+const sessions = new Map<string, Session>()
 
 export function requireLocalTestToken() {
   const token = process.env.APPLICATION_TEST_TOKEN
@@ -7,18 +16,81 @@ export function requireLocalTestToken() {
   return token
 }
 
+function isActor(value: unknown): value is Actor {
+  return typeof value === 'string' && Object.hasOwn(actors, value)
+}
+
+// Never trust forwarded host or address headers. Nitro dev transport can omit
+// the socket address; the listener itself must remain bound to loopback.
+function isLocalDevelopment(event: RequestEvent) {
+  if (process.env.NODE_ENV !== 'development' || getRequestHeader(event, 'host') !== '127.0.0.1:3109') return false
+  const peer = getRequestIP(event, { xForwardedFor: false })
+  return !peer || ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer)
+}
+
+function sameOrigin(event: RequestEvent) {
+  const site = getRequestHeader(event, 'sec-fetch-site')
+  return getRequestHeader(event, 'origin') === origin && (!site || site === 'same-origin')
+}
+
+function cookieSession(event: RequestEvent) {
+  const id = getCookie(event, cookieName)
+  if (!id || !/^[a-f0-9]{64}$/.test(id)) return null
+  const session = sessions.get(id)
+  if (!session) return null
+  if (Date.now() >= session.expiresAt) {
+    sessions.delete(id)
+    return null
+  }
+  return { id, session }
+}
+
+export function resolveLocalTestSession(event: RequestEvent): Session | null {
+  if (!isLocalDevelopment(event)) return null
+  const token = getRequestHeader(event, 'x-configuration-test-token')
+  const actor = getRequestHeader(event, 'x-configuration-test-actor')
+  // Preserve the existing acceptance harness. Explicit invalid credentials must
+  // never fall through to a valid cookie session.
+  if (token !== undefined || actor !== undefined) {
+    if (!token || !/^[a-f0-9]{64}$/.test(token) || !timingSafeEqual(Buffer.from(token), Buffer.from(requireLocalTestToken())) || !isActor(actor)) return null
+    return { actor, authenticatedAt: new Date().toISOString(), expiresAt: Date.now() }
+  }
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(getMethod(event)) && !sameOrigin(event)) return null
+  return cookieSession(event)?.session ?? null
+}
+
+export function requireLocalSessionMutation(event: RequestEvent) {
+  if (!isLocalDevelopment(event) || !sameOrigin(event)) {
+    throw createError({ statusCode: 403, statusMessage: 'Local same-origin development request required' })
+  }
+}
+
+export function createLocalTestSession(event: RequestEvent, actor: unknown) {
+  requireLocalSessionMutation(event)
+  if (!isActor(actor)) throw createError({ statusCode: 400, statusMessage: 'Unknown synthetic identity' })
+  const now = Date.now()
+  for (const [id, session] of sessions) if (session.expiresAt <= now) sessions.delete(id)
+  const previous = cookieSession(event)
+  if (previous) sessions.delete(previous.id)
+  if (sessions.size >= 256) throw createError({ statusCode: 503, statusMessage: 'Local session capacity reached; restart development server' })
+  const id = randomBytes(32).toString('hex')
+  sessions.set(id, { actor, authenticatedAt: new Date(now).toISOString(), expiresAt: now + lifetime * 1000 })
+  // HTTP only because this development listener is literal loopback HTTP.
+  // No Domain attribute; never expose the opaque credential to client JS.
+  setCookie(event, cookieName, id, { httpOnly: true, sameSite: 'strict', path: '/', maxAge: lifetime })
+  return { actor, synthetic: true as const }
+}
+
+export function endLocalTestSession(event: RequestEvent) {
+  requireLocalSessionMutation(event)
+  const current = cookieSession(event)
+  if (current) sessions.delete(current.id)
+  deleteCookie(event, cookieName, { httpOnly: true, sameSite: 'strict', path: '/' })
+}
+
 export async function resolveLocalTestSubject(event: unknown) {
-  const request = event as Parameters<typeof getRequestHeader>[0]
-  const token = getRequestHeader(request, 'x-configuration-test-token')
-  const actor = getRequestHeader(request, 'x-configuration-test-actor')
-  // Nitro's local dev transport can omit the socket address. The server is
-  // bound to loopback; require its exact Host, reject known non-loopback peers,
-  // and always require the secret. Never trust forwarded address/host headers.
-  if (getRequestHeader(request, 'host') !== '127.0.0.1:3109') return null
-  const peer = getRequestIP(request, { xForwardedFor: false })
-  if (peer && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer)) return null
-  if (!token || !/^[a-f0-9]{64}$/.test(token) || !timingSafeEqual(Buffer.from(token), Buffer.from(requireLocalTestToken()))) return null
-  if (!actor || !Object.hasOwn(actors, actor)) return null
-  // Synthetic assurance only, in this explicitly token-gated loopback test host.
-  return { identityId: actors[actor as keyof typeof actors], kind: 'person' as const, assurance: { level: 'aal2' as const, phishingResistant: true, authenticatedAt: new Date().toISOString() } }
+  const session = resolveLocalTestSession(event as RequestEvent)
+  if (!session) return null
+  // Synthetic assurance only; the real IAM integration must replace this host adapter.
+  return { identityId: actors[session.actor], kind: 'person' as const, assurance: { level: 'aal2' as const, phishingResistant: true, authenticatedAt: session.authenticatedAt } }
 }

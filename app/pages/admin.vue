@@ -3,7 +3,7 @@
     <header>
       <h1 id="dashboard-title" class="text-title font-bold text-pen-base-default">Capability Test Dashboard</h1>
       <p class="mt-step-xs text-body text-pen-muted-default">A consistent home for independent Nuxt capability testing.</p>
-      <p class="mt-step-xs text-caption text-pen-muted-default">Configuration and Clock require the explicit local synthetic IAM browser session. This is not application sign-in.</p>
+      <p class="mt-step-xs text-caption text-pen-muted-default">Configuration and Clock require a local synthetic test identity. Use Sign in to select one; this is not real IAM.</p>
     </header>
     <div class="grid gap-step-md md:grid-cols-2">
       <article v-for="capability in capabilities" :key="capability.path" class="rounded-card border border-edge-base-default bg-fill-base-default p-step-md">

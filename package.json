@@ -48,6 +48,7 @@
     "typecheck": "nuxt typecheck",
     "db:migrate": "tsx scripts/migrate.mjs",
     "dev:browser": "node --env-file=.env.application-test scripts/local-browser.mjs",
+    "test:local-session": "node --test tests/local-session.test.mjs",
     "test:utc": "tsx --test tests/utc-assurance.test.ts",
     "test:clock-integration": "node --env-file=.env.application-test --test tests/clock-integration.test.mjs",
     "dev:session": "node scripts/init-local-session.mjs",

@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="relative">
     <button type="button" class="rounded-control border border-edge-input-default bg-fill-input-default px-step-sm py-step-xs text-pen-input-default hover:border-edge-input-hover hover:bg-fill-input-hover hover:text-pen-input-hover focus-visible:outline-focus focus-visible:outline-edge-input-focus" :aria-expanded="open" :aria-controls="panelId" @click="toggle">
-      Appearance <span aria-hidden="true">{{ open ? '▴' : '▾' }}</span>
+      {{ props.embedded ? 'Theme and colour mode' : 'Appearance' }} <span aria-hidden="true">{{ open ? '▴' : '▾' }}</span>
     </button>
     <div v-if="open" :id="panelId" class="mt-step-xs space-y-step-md rounded-panel border border-edge-base-default bg-fill-base-default p-step-md text-pen-base-default" :class="props.embedded ? 'w-full' : 'absolute right-0 top-full z-40 w-72 max-w-[calc(100vw-2rem)] shadow-lg'">
       <label class="block text-label font-semibold" for="test-theme-select">Theme</label>

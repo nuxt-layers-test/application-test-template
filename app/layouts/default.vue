@@ -12,7 +12,7 @@
       </div>
       <nav class="test-nav gap-step-2xs" aria-label="Application navigation">
         <NuxtLink to="/admin" aria-label="Dashboard" title="Dashboard" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-base-default hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" exact-active-class="test-nav__link--active bg-fill-primary-selected text-pen-primary-selected border-edge-primary-selected" @click="mobileOpen = false">
-          <img src="/dashboard-logo.svg" alt="" class="size-6 shrink-0" /><span v-if="!collapsed || mobileOpen">Dashboard</span>
+          <TestNavigationIcon name="dashboard" /><span v-if="!collapsed || mobileOpen">Dashboard</span>
         </NuxtLink>
         <p v-if="!collapsed || mobileOpen" class="px-step-sm pt-step-sm text-caption font-semibold text-pen-muted-default">Application</p>
         <button v-for="area in businessAreas" :key="area.name" type="button" disabled :aria-label="area.name + ' — planned'" :title="area.name + ' — not yet integrated'" class="test-nav__link gap-step-sm rounded-control p-step-sm text-pen-muted-default opacity-70">

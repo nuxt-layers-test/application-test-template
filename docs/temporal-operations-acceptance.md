@@ -1,6 +1,6 @@
 # Host-owned Temporal operations candidate
 
-Staged against Gateway candidate a2116c2e767263f013e84e81902be1ab7b5802ef; merge only after independent acceptance and accepted master repin. The host owns the protected read-only dashboard, not the Gateway. Use the installation-specific Reader identity (not the independent test owner). No new storage or worker is provisioned by the dashboard.
+Pinned to accepted Gateway master 2fd937121fa071e470002dda77a56dc69e736e39; merge only after independent Clock-qualified acceptance. The host owns the protected read-only dashboard, not the Gateway. Use the installation-specific Reader identity (not the independent test owner). No new storage or worker is provisioned by the dashboard.
 
 Provision once in Infrastructure: `./scripts/new-desktop-temporal-consumer.ps1 -Owner application-test-template -Role Reader`. Run normal host install/typecheck/build, then `pnpm dev` on localhost. In a second terminal set `$env:APPLICATION_TEST_EXPECT_TEMPORAL = 'ready'` and run `pnpm test:temporal-http`. Sign in as admin, open Monitoring → Infrastructure · Temporal, verify Overview, Workers, Executions and schedules, Failures and reconciliation. Refresh; check keyboard focus and narrow layout. Switch to alice and confirm navigation is hidden and direct route shows access denial. Empty bounded inventory is legitimate if no work has been dispatched in this namespace; independent acceptance proves nonempty projections.
 

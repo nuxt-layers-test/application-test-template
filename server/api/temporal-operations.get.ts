@@ -6,7 +6,7 @@ import type { TemporalOperations } from '../../shared/temporal-operations'
 
 const owner = 'application-test-template'
 const queue = 'application-test-template-operations'
-const revision = 'a2116c2e767263f013e84e81902be1ab7b5802ef'
+const revision = '2fd937121fa071e470002dda77a56dc69e736e39'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')

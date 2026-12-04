@@ -71,7 +71,7 @@
     "pg": "^8.23.1",
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#0f9b3c3eb33f63113232e470ea3c896a07037191",
-    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#a2116c2e767263f013e84e81902be1ab7b5802ef"
+    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

@@ -15,7 +15,19 @@ test('administrator reaches read-only Temporal dashboard via Monitoring, keyboar
         await login(context,'admin')
         const page=await context.newPage()
         await page.goto(origin+'/admin')
-        if(width<700)await page.getByRole('button',{name:'Open navigation'}).click()
+        if(width<700){
+          // The server-rendered toggle is disabled until Vue has mounted.
+          const toggle=page.getByRole('button',{name:'Open navigation'})
+          await toggle.click()
+          await page.waitForFunction(()=>document.querySelector('[aria-label="Open navigation"]')?.getAttribute('aria-expanded')==='true')
+          await page.waitForFunction(()=>{
+            const sidebar=document.querySelector('#test-navigation')
+            const account=sidebar?.querySelector('[aria-label="Account and settings"]')
+            if(!sidebar||!account)return false
+            const bounds=account.getBoundingClientRect()
+            return sidebar.classList.contains('test-sidebar--open')&&bounds.left>=0&&bounds.top>=0&&bounds.right<=window.innerWidth&&bounds.bottom<=window.innerHeight
+          })
+        }
         const account=page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="Installation administrator"]'))
         await account.click()
         const monitoring=page.getByRole('button',{name:'Monitoring',exact:true})

@@ -58,7 +58,8 @@
     "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs",
     "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
     "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs",
-    "test:temporal-http": "node --test tests/temporal-http.test.mjs"
+    "test:temporal-http": "node --test tests/temporal-http.test.mjs",
+    "test:temporal-browser": "node --test tests/temporal-browser.test.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#33c17c1d6457ccf5a1e1d32aaac0766c54c993a9",

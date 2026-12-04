@@ -21,7 +21,11 @@ test('Temporal operations API is installation-admin-only and redacted',async()=>
         assert.equal(view.namespace,'nl-application-test-template')
         assert.equal(view.source,'temporal-provider')
         assert(['ready','degraded','not-configured'].includes(view.state))
-        if(process.env.APPLICATION_TEST_EXPECT_TEMPORAL==='ready')assert.equal(view.state,'ready')
+        if(process.env.APPLICATION_TEST_EXPECT_TEMPORAL==='ready'){
+          assert.equal(view.state,'ready')
+          assert.match(view.observedAt??'',/^\d{4}-\d\d-\d\dT.*Z$/)
+          assert(Number.isFinite(Date.parse(view.observedAt)))
+        }
         assert.deepEqual(Object.keys(view).sort(),['adapterRevision','inventory','namespace','observedAt','queue','source','state'].sort())
         for(const kind of ['executions','schedules']){
           const records=view.inventory[kind]

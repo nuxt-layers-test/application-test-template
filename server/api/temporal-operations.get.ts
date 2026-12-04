@@ -1,13 +1,12 @@
 import { join } from 'node:path'
 import { desktopProvider } from '@nuxt-layers/temporal-gateway/temporal'
 import { requireLocalInstallationAdministrator } from '../utils/local-test-subject'
-import { readDesktopUtc } from '../utils/desktop-utc'
-import { qualifiedDesktopUtcReading } from '../utils/desktop-utc-reading'
+import { qualifiedClock } from '../utils/desktop-utc-reading'
 import type { TemporalOperations } from '../../shared/temporal-operations'
 
 const owner = 'application-test-template'
 const queue = 'application-test-template-operations'
-const revision = '3a17e296e98c961bd0155031f148dcb6e7cec029'
+const revision = 'a2116c2e767263f013e84e81902be1ab7b5802ef'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -20,7 +19,7 @@ export default defineEventHandler(async event => {
   }
   if (process.platform !== 'win32' || !process.env.LOCALAPPDATA) return response
   const provider = desktopProvider({
-    owner, role: 'Reader', timeoutMs: 5000,
+    owner, role: 'Reader', timeoutMs: 5000, clock: qualifiedClock,
     directory: join(process.env.LOCALAPPDATA, 'NuxtLayers/development/temporal-security/consumers', owner + '-reader'),
   })
   try {
@@ -31,6 +30,6 @@ export default defineEventHandler(async event => {
     response.state = pollers.state === 'observed' && inventory.state === 'observed' ? 'ready' : 'degraded'
   } catch { response.state = 'degraded' }
   finally { await provider.close() }
-  response.observedAt = qualifiedDesktopUtcReading(await readDesktopUtc())?.instant ?? null
+  response.observedAt = await qualifiedClock.now()
   return response
 })

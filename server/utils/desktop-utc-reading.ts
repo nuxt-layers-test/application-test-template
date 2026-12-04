@@ -16,3 +16,10 @@ export function qualifiedDesktopUtcReading(snapshot: Awaited<ReturnType<typeof r
     }
   } catch { return null }
 }
+
+/** Host-composed Clock port for security-sensitive server consumers. Requalify on every reading. */
+export const qualifiedClock = Object.freeze({
+  async now(): Promise<string | null> {
+    return qualifiedDesktopUtcReading(await readDesktopUtc())?.instant ?? null
+  },
+})

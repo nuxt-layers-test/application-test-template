@@ -1,4 +1,5 @@
 @reference '@nuxt-layers/theme-manager/presentation.css';
 @import '@nuxt-layers/configuration/tailwind.css';
 @source '../../../node_modules/@nuxt-layers/clock/app';
+@source '../../../node_modules/@nuxt-layers/logging/app';
 @tailwind utilities;

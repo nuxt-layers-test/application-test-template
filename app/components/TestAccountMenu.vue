@@ -95,6 +95,7 @@ onBeforeUnmount(() => {
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="page-builder" /><span class="flex-1">Page Builder</span><span class="text-caption">Planned</span></button>
           </template>
           <template v-else-if="section.name === 'Monitoring'">
+            <NuxtLink v-if="actor === 'admin' && route.meta.layout !== 'public' && route.meta.layout !== 'portal'" to="/admin/infrastructure/temporal" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="temporal" />Infrastructure · Temporal</NuxtLink>
             <NuxtLink to="/clock" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="logging" /><span class="flex-1">Logging</span><span class="text-caption">Planned</span></button>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="audit" /><span class="flex-1">Audit</span><span class="text-caption">Planned</span></button>

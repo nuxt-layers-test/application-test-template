@@ -27,7 +27,7 @@
     <button v-if="mobileOpen" class="test-backdrop bg-fill-floor-default opacity-70" type="button" aria-label="Close navigation" @click="mobileOpen = false" />
     <div class="test-content">
       <header class="test-header gap-step-sm px-step-lg border-edge-base-default bg-fill-base-default text-pen-base-default">
-        <button type="button" class="test-icon-button rounded-control px-step-xs py-step-2xs test-mobile-toggle border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" aria-label="Open navigation" aria-controls="test-navigation" :aria-expanded="mobileOpen" @click="mobileOpen = true">☰</button>
+        <button type="button" class="test-icon-button rounded-control px-step-xs py-step-2xs test-mobile-toggle border-edge-base-default bg-fill-base-default text-pen-base-default hover:border-edge-base-hover hover:bg-fill-base-hover hover:text-pen-base-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-base-focus" aria-label="Open navigation" aria-controls="test-navigation" :disabled="!navigationMounted" :aria-expanded="mobileOpen" @click="mobileOpen = true">☰</button>
         <NuxtLink to="/" aria-label="Nuxt Layers Test home" class="flex min-w-0 items-center gap-step-sm text-pen-base-default no-underline focus-visible:outline-focus focus-visible:outline-edge-base-focus">
           <TestBrand class="test-toolbar-brand" compact />
         </NuxtLink>
@@ -43,6 +43,8 @@
 <script setup lang="ts">
 const collapsed = ref(false)
 const mobileOpen = ref(false)
+const navigationMounted = ref(false)
+onMounted(() => { navigationMounted.value = true })
 const businessAreas = useTestBusinessAreas()
 const route = useRoute()
 watch(() => route.fullPath, () => { mobileOpen.value = false })
@@ -51,17 +53,17 @@ watch(() => route.fullPath, () => { mobileOpen.value = false })
 <style>
 /* Only positioning and responsive shell mechanics live here; presentation uses public Theme Manager utilities. */
 .test-shell{display:flex;min-height:100dvh}
-.test-sidebar{position:sticky;top:0;display:flex;flex-direction:column;width:16rem;min-width:16rem;height:100dvh;border-right-width:1px;transition:width .2s,min-width .2s;z-index:20}
+.test-sidebar{position:sticky;top:0;display:flex;flex-direction:column;width:16rem;min-width:16rem;height:100dvh;box-sizing:border-box;border-right-width:1px;transition:width .2s,min-width .2s;z-index:20}
 .test-sidebar--collapsed{width:4.5rem;min-width:4.5rem;padding-inline:.5rem}
 .test-sidebar--collapsed .test-nav__link{justify-content:center;padding-inline:.25rem}
 .test-sidebar--collapsed .test-account-menu>button{justify-content:center;padding-inline:.25rem}
-.test-brand{display:flex;align-items:center;justify-content:space-between;min-height:2.5rem}
+.test-brand{display:flex;flex-shrink:0;align-items:center;justify-content:space-between;min-height:2.5rem}
 .test-brand__title{display:flex;align-items:center;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
 .test-icon-button{border-width:1px;cursor:pointer}
 .test-nav{display:grid;min-height:0;overflow-y:auto;padding-block:2px}
 .test-nav__link{display:flex;width:100%;align-items:center;border:0;text-decoration:none;text-align:left;cursor:pointer;white-space:nowrap}
 .test-nav__link:disabled{cursor:default}
-.test-sidebar__footer{margin-top:auto;min-width:0}
+.test-sidebar__footer{margin-top:auto;min-width:0;flex-shrink:0}
 .test-content{flex:1;min-width:0}
 .test-header{display:flex;align-items:center;flex-wrap:wrap;min-height:3.75rem;border-bottom-width:1px;font-weight:600}
 .test-mobile-toggle,.test-sidebar__close{display:none}
@@ -69,8 +71,8 @@ watch(() => route.fullPath, () => { mobileOpen.value = false })
 .test-toolbar-brand > span:last-child{display:none}
 @media(min-width:640px){.test-toolbar-brand > span:last-child{display:inline}}
 @media(max-width:700px){
-  .test-sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;width:16rem;min-width:16rem}
-  .test-sidebar--open{transform:translateX(0)}
+  .test-sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);visibility:hidden;transition:transform .2s;width:min(16rem,100vw);min-width:0}
+  .test-sidebar--open{transform:translateX(0);visibility:visible}
   .test-sidebar--open .test-sidebar__collapse{display:none}
   .test-sidebar__close,.test-mobile-toggle{display:inline-flex}
   .test-backdrop{display:block;position:fixed;inset:0;border:0;z-index:10}

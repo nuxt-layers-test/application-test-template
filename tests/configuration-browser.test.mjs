@@ -43,7 +43,7 @@ test('Configuration uses shared UI within the application shell in light and dar
         assert.match(await edit.getAttribute('class') ?? '', /rounded-control/)
         await edit.focus()
         await page.keyboard.press('Enter')
-        const input = setting.getByLabel('Tagline', { exact: true })
+        const input = setting.getByRole('textbox', { name: 'Tagline', exact: true })
         await input.waitFor()
         const reason = setting.getByLabel('Reason', { exact: true })
         assert.equal(await reason.evaluate(el => el.tagName), 'SELECT')

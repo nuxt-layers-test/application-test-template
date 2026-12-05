@@ -75,14 +75,14 @@
     "nuxt": "4.7.1",
     "vue": "3.5.46",
     "vue-router": "5.6.0",
-    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#d33bada5250fcefbbcf192269d6d449b8945090c",
+    "@nuxt-layers/configuration": "github:nuxt-layers/configuration#e689d8adf19cd5a677dfdab0fbdde5bd5ced41a1",
     "@nuxt-layers/clock": "github:nuxt-layers/clock#292a94d28bc7bd3c8003796a4436d588750ce5f3",
     "pg": "^8.23.1",
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#0f9b3c3eb33f63113232e470ea3c896a07037191",
     "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39",
     "@nuxt-layers/logging": "github:nuxt-layers/logging#2854c4be345a879de8a1777cb1f77cf6b4f51303",
-    "@nuxt-layers/ui": "github:nuxt-layers/ui#b1be1e82872229f459e53d577dbc3c649d164bc0",
+    "@nuxt-layers/ui": "github:nuxt-layers/ui#df32b56b5f66f4aa00af4544e1fe9ec1f1b399fd",
     "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#15683b8d933a953a140eb1b464bbc2b6af0f138c"
   },
   "devDependencies": {

@@ -8,7 +8,8 @@ import {composeApplicationMessageQueue,mqOwnerPool,mqClock,mqProducer,mqConsumer
 import {tenantA,installationTenant} from '../server/utils/acceptance-fixtures'
 
 const scope=process.argv[2]??'tenant'
-if(!['tenant','installation'].includes(scope)||process.argv.length>3)throw Error('Usage: pnpm mq:fixture tenant|installation')
+const resume=process.argv[3]
+if(!['tenant','installation'].includes(scope)||process.argv.length>4||resume!==undefined&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(resume))throw Error('Usage: pnpm mq:fixture tenant|installation [existing-event-uuid]')
 const tenantId=scope==='installation'?installationTenant:tenantA
 const actor=scope==='installation'?'admin':'alice'
 const token=process.env.APPLICATION_TEST_TOKEN
@@ -68,8 +69,10 @@ const queue:ReturnType<typeof composeApplicationMessageQueue>=composeApplication
 })
 try{
  const now=await mqClock.now();assert.ok(now,'Qualified Clock required')
- const eventId=randomUUID()
+ const eventId=resume??randomUUID()
+ console.log('Application fixture event: '+eventId+' (resume using the same scope and UUID if interrupted)')
  const claim:Claim={checkpoint:eventId,commitmentEvidence:'application-fixture:'+eventId,event:{tenantId,producerId:mqProducer,eventId,eventType:'fixture.created',schemaVersion:1,classification:'internal',resourceId:eventId,resourceRevision:'1',correlationId:eventId,occurredAt:now,payload:{fixture:true}}}
+ if(!resume){
  const client=await source.connect()
  try{
   await client.query('BEGIN')
@@ -77,6 +80,11 @@ try{
   await client.query('INSERT INTO mq_test_producer.outbox(event_id,claim) VALUES($1,$2::jsonb)',[eventId,JSON.stringify(claim)])
   await client.query('COMMIT')
  }catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}
+ }else{
+  const r=await source.query('SELECT claim FROM mq_test_producer.outbox WHERE event_id=$1',[eventId])
+  const e=r.rows[0]?.claim?.event
+  assert.ok(e&&e.tenantId===tenantId&&e.producerId===mqProducer&&e.eventId===eventId,'Resume only an existing application fixture in the selected scope')
+ }
  const outbox=sourceOutbox({
   claimCommitted:async()=>{const r=await source.query('SELECT claim FROM mq_test_producer.outbox WHERE event_id=$1 AND receipt IS NULL',[eventId]);return r.rows[0]?.claim??null},
   checkpoint:async(c:Claim,receipt:Accepted)=>{
@@ -85,7 +93,7 @@ try{
   }
  })
  const receipt=await queue.handoff(worker,outbox)
- assert.equal(receipt.state,'accepted')
+ assert.ok(receipt.state==='accepted'||resume&&receipt.state==='empty','Source checkpoint not confirmed')
  const deadline=performance.now()+15000
  let rows:readonly Record<string,unknown>[]=[]
  do{

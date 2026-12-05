@@ -82,7 +82,7 @@
     "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39",
     "@nuxt-layers/logging": "github:nuxt-layers/logging#2854c4be345a879de8a1777cb1f77cf6b4f51303",
     "@nuxt-layers/ui": "github:nuxt-layers/ui#2b6bdb6f769c70a561efc74c09a9f9103105f69a",
-    "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#5852af28f84600521c4c5e1464f7d34f3109d44e"
+    "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#15683b8d933a953a140eb1b464bbc2b6af0f138c"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

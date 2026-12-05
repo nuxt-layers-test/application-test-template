@@ -73,3 +73,6 @@
 
 # Do not ignore .storybook/ configuration, Nitro configuration,
 # source data/, development/, storage/, sandbox/ or fixture directories.
+
+# Local Logging restart acceptance evidence (synthetic identifiers only)
+.logging-acceptance.json

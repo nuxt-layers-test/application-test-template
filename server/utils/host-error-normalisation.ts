@@ -16,7 +16,7 @@ const policies = {
 } as const satisfies Record<string, ErrorPolicy>
 
 export type HostErrorCode = keyof typeof policies
-const catalogue: Catalogue = {
+export const hostErrorCatalogue: Catalogue = {
   schemaVersion: 1, source: 'application-test-template', revision: '1',
   definitions: Object.entries(policies).map(([code, policy]) => ({
     inputCode: code, code, category: policy.category, messageKey: 'application.error.' + code,
@@ -25,9 +25,12 @@ const catalogue: Catalogue = {
 }
 
 /** Only source-owned call sites choose a code. No exception properties cross this boundary. */
-export function hostHttpError(code: HostErrorCode, raw?: unknown) {
+export function hostErrorProjection(code: HostErrorCode, raw?: unknown) {
   const policy = policies[code]
-  const result = normaliseError(raw, code, catalogue, { outcome: policy.outcome }, { publicCode: true, diagnostic: true })
-  // The current host has no Logging intake. Do not automatically dispatch diagnostics.
-  return createError({ statusCode: policy.status, statusMessage: policy.message, data: result.public })
+  const result = normaliseError(raw, code, hostErrorCatalogue, { outcome: policy.outcome }, { publicCode: true, diagnostic: true })
+  return { diagnostic: result.diagnostic, error: createError({ statusCode: policy.status, statusMessage: policy.message, data: result.public }) }
+}
+
+export function hostHttpError(code: HostErrorCode, raw?: unknown) {
+  return hostErrorProjection(code, raw).error
 }

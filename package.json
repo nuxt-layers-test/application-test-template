@@ -59,7 +59,12 @@
     "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
     "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs",
     "test:temporal-http": "node --test tests/temporal-http.test.mjs",
-    "test:temporal-browser": "node --test tests/temporal-browser.test.mjs"
+    "test:temporal-browser": "node --test tests/temporal-browser.test.mjs",
+    "db:migrate:logging": "node scripts/migrate-logging.mjs",
+    "test:logging-http": "node --env-file=.env.application-test --test tests/logging-http.test.mjs",
+    "test:logging-browser": "node --test tests/logging-browser.test.mjs",
+    "test:logging-restart": "node --env-file=.env.application-test --test tests/logging-restart.test.mjs",
+    "test:logging-database": "tsx --test tests/logging-database.test.ts"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#33c17c1d6457ccf5a1e1d32aaac0766c54c993a9",
@@ -71,7 +76,9 @@
     "pg": "^8.23.1",
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#0f9b3c3eb33f63113232e470ea3c896a07037191",
-    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39"
+    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39",
+    "@nuxt-layers/logging": "github:nuxt-layers/logging#2854c4be345a879de8a1777cb1f77cf6b4f51303",
+    "@nuxt-layers/ui": "github:nuxt-layers/ui#2b6bdb6f769c70a561efc74c09a9f9103105f69a"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

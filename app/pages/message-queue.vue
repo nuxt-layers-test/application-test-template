@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Operations from '@nuxt-layers/message-queue/operator'
+import { MessageQueueOperations as Operations } from '#components'
 import type {QueryKind,QueryFilter,HistoryResult,NativeExportRequest,ExportResult} from '@nuxt-layers/message-queue/server'
 useHead({title:'Message Queue'})
 const {data:session,status:sessionStatus}=useTestLocalSession()

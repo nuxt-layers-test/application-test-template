@@ -108,7 +108,7 @@ test('Configuration adapts to the actual host workspace on phones, tablets and d
           await page.setViewportSize({ width, height })
           await workspace.waitFor()
           const available = (await workspace.boundingBox()).width
-          if (available >= 768) {
+          if (available >= 48 * await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))) {
             await compact.waitFor({ state: 'hidden' })
             await nav.getByRole('button', { name: /^Appearance \(/ }).click()
           } else {

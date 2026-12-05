@@ -2,8 +2,6 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  modules: ['@nuxt/ui'],
-  ui: { colorMode: false },
   devServer: { host: 'localhost', port: 3000 },
   extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/logging/nuxt'],
   css: ['~/assets/css/capabilities.css'],

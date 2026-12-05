@@ -18,7 +18,7 @@ export async function effectiveMqConfiguration(tenantId:string):Promise<MqSnapsh
  const answer=await getConfiguration({tenantId,keys:messageQueueConfigurationKeys,visibility:'server'})
  if(!answer)return null
  const settings=messageQueuePolicyFromConfiguration(answer.values)
- if(!settings||messageQueueConfigurationKeys.some(k=>!answer.provenance[k]||!answer.revisions[k])||answer.unavailableKeys.length)return null
+ if(!settings||messageQueueConfigurationKeys.some(k=>!answer.provenance[k]||answer.revisions[k]?.definitionOwner!=='message-queue'||answer.revisions[k]?.definitionVersion!==1||answer.revisions[k]?.qualification==='legacy-unverified')||answer.unavailableKeys?.length)return null
  const evidence=messageQueueConfigurationKeys.map(k=>[k,answer.values[k],answer.provenance[k],answer.revisions[k]])
  return {settings,reference:'configuration:sha256:'+createHash('sha256').update(JSON.stringify(evidence)).digest('hex')}
 }

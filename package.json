@@ -62,7 +62,7 @@
     "test:temporal-browser": "node --test tests/temporal-browser.test.mjs",
     "test:mq-http": "node --test tests/message-queue-http.test.mjs",
     "test:mq-browser": "node --test tests/message-queue-browser.test.mjs",
-    "mq:fixture": "tsx scripts/message-queue-fixture.ts"
+    "mq:fixture": "tsx --env-file=.env.application-test scripts/message-queue-fixture.ts"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#33c17c1d6457ccf5a1e1d32aaac0766c54c993a9",

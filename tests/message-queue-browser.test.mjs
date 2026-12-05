@@ -21,7 +21,16 @@ test('operator reaches artefact-owned Message Queue from Monitoring; reader cann
     await page.waitForURL('**/message-queue')
     const panel=page.getByRole('region',{name:'Message Queue operations'})
     await panel.getByRole('heading',{name:'Message Queue',exact:true}).waitFor()
-    await panel.getByText('Scoped pointer check passed',{exact:true}).waitFor()
+    const evidence=panel.getByText('Scoped pointer check passed',{exact:true})
+    await evidence.waitFor()
+    assert.match(await evidence.getAttribute('class')??'',/border-edge-success-default/)
+    assert.match(await panel.getByRole('button',{name:'Refresh',exact:true}).getAttribute('class')??'',/rounded-control/)
+    if(actor==='alice'){
+     const exportButton=panel.getByRole('button',{name:'Export',exact:true})
+     await exportButton.focus();await page.keyboard.press('Enter')
+     await panel.getByRole('button',{name:'Cancel export',exact:true}).click()
+     assert(await exportButton.evaluate(el=>document.activeElement===el),'export cancel restores focus')
+    }
     assert.equal(await panel.getByRole('button',{name:'Export',exact:true}).count(),actor==='alice'?1:0)
     await panel.getByRole('button',{name:'Subscriptions',exact:true}).click()
     await panel.getByRole('status').filter({hasText:'Page loaded'}).waitFor()

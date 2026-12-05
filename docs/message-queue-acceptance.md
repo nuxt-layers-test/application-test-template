@@ -1,6 +1,6 @@
 # Message Queue application composition
 
-Local Docker Desktop development only. The pinned Message Queue revision uses migration 006. Apply MQ's owner-scoped migrations and finish independent acceptance before declaring this integration accepted. The Configuration schema remains owned by the application's existing scoped Configuration owner. MQ API access uses the distinct MQ runtime role, never a migration/bootstrap credential.
+Local Docker Desktop development only. Message Queue presentation composes the same pinned first-party UI layer as Logging; native expanded tables and labelled form controls remain artefact-owned. Candidate pin requires local acceptance and replacement with the canonical merged Message Queue revision before this PR merges. The pinned Message Queue revision uses migration 006. Apply MQ's owner-scoped migrations and finish independent acceptance before declaring this integration accepted. The Configuration schema remains owned by the application's existing scoped Configuration owner. MQ API access uses the distinct MQ runtime role, never a migration/bootstrap credential.
 
 ## Local authority and settings
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MessageQueueOperations as Operations } from '#components'
+import { MessageQueueOperations as Operations, UiButton, UiSurface } from '#components'
 import type {QueryKind,QueryFilter,HistoryResult,NativeExportRequest,ExportResult} from '@nuxt-layers/message-queue/server'
 useHead({title:'Message Queue'})
 const {data:session,status:sessionStatus}=useTestLocalSession()
@@ -51,21 +51,21 @@ async function applyConfiguration(){
 <template>
  <section class="space-y-step-md">
   <div v-if="state==='loading'" role="status">Checking authorised Message Queue access…</div>
-  <div v-else-if="state!=='ready'" class="rounded-card border border-edge-base-default bg-fill-base-default p-step-md space-y-step-sm">
+  <UiSurface v-else-if="state!=='ready'" as="div" class="space-y-step-sm">
    <h1 class="text-title font-bold">Message Queue</h1>
    <p role="alert">{{ state==='denied'?'Message Queue access is denied for this identity.':'Message Queue access could not be verified.' }}</p>
    <NuxtLink v-if="!session?.actor" to="/sign-in">Sign in</NuxtLink>
-  </div>
+  </UiSurface>
   <template v-else-if="access">
-   <div class="rounded-card border border-edge-base-default bg-fill-base-default p-step-md space-y-step-sm">
+   <UiSurface as="div" class="space-y-step-sm">
     <p class="text-caption text-pen-muted-default">Local synthetic {{ session?.actor==='admin'?'installation':'tenant' }} scope · {{ access.role }} · qualified Clock required</p>
     <template v-if="access.canControl">
      <label class="flex items-center gap-step-sm"><input v-model="confirmed" type="checkbox" :disabled="applying"> Confirm application of effective Configuration for this scope</label>
-     <button type="button" class="rounded-control border border-edge-base-default px-step-md py-step-xs disabled:opacity-60" :disabled="!confirmed||applying" @click="applyConfiguration">Apply effective Configuration</button>
+     <UiButton :disabled="!confirmed" :busy="applying" @click="applyConfiguration">Apply effective Configuration</UiButton>
      <p role="status">{{ notice }}</p>
     </template>
     <p v-else-if="access.role==='operator'" class="text-caption">Sign in again for protected operations.</p>
-   </div>
+   </UiSurface>
    <Operations :key="access.tenantId+'-'+generation" :load="load" :query="load" :control="access.canControl?control:undefined" :replay="access.canControl?replay:undefined" :export-data="access.canControl?exportData:undefined" />
   </template>
  </section>

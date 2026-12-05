@@ -96,6 +96,7 @@ onBeforeUnmount(() => {
           </template>
           <template v-else-if="section.name === 'Monitoring'">
             <NuxtLink v-if="actor === 'admin' && route.meta.layout !== 'public' && route.meta.layout !== 'portal'" to="/admin/infrastructure/temporal" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="temporal" />Infrastructure · Temporal</NuxtLink>
+            <NuxtLink v-if="actor && actor !== 'outsider' && route.meta.layout !== 'public'" to="/message-queue" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="message-queue" />Message Queue</NuxtLink>
             <NuxtLink to="/clock" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="clock" />Clock</NuxtLink>
             <NuxtLink v-if="actor" to="/logging" :class="itemClass" exact-active-class="bg-fill-base-selected text-pen-base-selected font-medium" @click="close()"><TestNavigationIcon name="logging" />Logging</NuxtLink>
             <button type="button" disabled :class="itemClass + ' opacity-60'"><TestNavigationIcon name="audit" /><span class="flex-1">Audit</span><span class="text-caption">Planned</span></button>

@@ -22,7 +22,7 @@ export default defineNitroPlugin(async app => {
         return persisted?.id === record.id ? 'delivered' : 'refused'
       } },
       rules: hostErrorCatalogue.definitions.map(definition => ({ source: loggingSource, code: definition.code, attributes: [], purpose: 'technical-diagnostics' })),
-      policyRevision: 'application-test-logging-v1', retentionMs: 86400000, capacity: 1000,
+      policyRevision: 'application-test-logging-v1', retentionMs: 86400000, capacity: 10000, // Same bounded shared development store as logging-test.
       // No simulated legal, Privacy, Audit, policy-change or recovery authority.
     })
     app.hooks.hook('close', async () => { try { await service.shutdown() } finally { closeLogging(app); await pool.end() } })

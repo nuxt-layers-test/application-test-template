@@ -59,7 +59,10 @@
     "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
     "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs",
     "test:temporal-http": "node --test tests/temporal-http.test.mjs",
-    "test:temporal-browser": "node --test tests/temporal-browser.test.mjs"
+    "test:temporal-browser": "node --test tests/temporal-browser.test.mjs",
+    "test:mq-http": "node --test tests/message-queue-http.test.mjs",
+    "test:mq-browser": "node --test tests/message-queue-browser.test.mjs",
+    "mq:fixture": "tsx scripts/message-queue-fixture.ts"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#33c17c1d6457ccf5a1e1d32aaac0766c54c993a9",
@@ -71,7 +74,8 @@
     "pg": "^8.23.1",
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#0f9b3c3eb33f63113232e470ea3c896a07037191",
-    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39"
+    "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39",
+    "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#a66dd609612b62c2931626fa3aa6682538ef1aa5"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

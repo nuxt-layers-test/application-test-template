@@ -2,6 +2,7 @@ import { installationGroup, directory, tenants, governance, access } from '../ut
 import { ownerPool } from '../utils/owner-connection'
 import { requireLocalTestToken, resolveLocalTestSubject } from '../utils/local-test-subject'
 import { declarations } from '../../shared/clock-preferences'
+import { messageQueueDeclarations } from '../../shared/message-queue-policy'
 
 export default defineNitroPlugin(async nitro => {
   requireLocalTestToken()
@@ -9,7 +10,7 @@ export default defineNitroPlugin(async nitro => {
   pool.on('error', () => console.error('Application test database connection lost'))
   try {
     await composeConfiguration({ database: { dialect: 'postgres', pool, schema, runtimeRole: role },
-      directory, tenants, governance, access, platformGroupId: installationGroup, catalogue: declarations,
+      directory, tenants, governance, access, platformGroupId: installationGroup, catalogue: [...declarations, ...messageQueueDeclarations],
       deployment: { 'site.name': 'Nuxt Layers Test' }, subjectResolver: { resolve: resolveLocalTestSubject } })
   } catch (error) { await pool.end(); throw error }
   nitro.hooks.hook('close', () => pool.end())

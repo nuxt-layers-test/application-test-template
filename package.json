@@ -68,7 +68,11 @@
     "test:mq-http": "node --test tests/message-queue-http.test.mjs",
     "test:mq-browser": "node --test tests/message-queue-browser.test.mjs",
     "mq:fixture": "tsx --env-file=.env.application-test scripts/message-queue-fixture.ts",
-    "test:configuration-browser": "node --test tests/configuration-browser.test.mjs"
+    "test:configuration-browser": "node --test tests/configuration-browser.test.mjs",
+    "db:migrate:audit": "node scripts/migrate-audit.mjs",
+    "test:audit-http": "node --env-file=.env.application-test --test tests/audit-http.test.mjs",
+    "test:audit-browser": "node --env-file=.env.application-test --test tests/audit-browser.test.mjs",
+    "test:audit-postgres": "node --test tests/audit-postgres.test.mjs"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#0decbacb1c8566ab4e1f9d0b784a27bf4c47115e",
@@ -83,7 +87,8 @@
     "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#fc19fa3cc808fc3b104f8ba1e5e9cb2e0d77f7f8",
     "@nuxt-layers/logging": "github:nuxt-layers/logging#7fbfcaf4d61323228e3304d291b9bea7a58f3173",
     "@nuxt-layers/ui": "github:nuxt-layers/ui#026bf19005e86bcf1496d7839c16570713aee17c",
-    "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#604641eedf6ed9597e655795a9c3e4aeb89b91fa"
+    "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#604641eedf6ed9597e655795a9c3e4aeb89b91fa",
+    "@nuxt-layers/audit": "github:nuxt-layers/audit#c5a9f1a0e0240c6fc1cadb213245278f2ee6f247"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

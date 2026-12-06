@@ -189,6 +189,9 @@ importers:
 
   .:
     dependencies:
+      '@nuxt-layers/audit':
+        specifier: github:nuxt-layers/audit#c5a9f1a0e0240c6fc1cadb213245278f2ee6f247
+        version: https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247
       '@nuxt-layers/clock':
         specifier: github:nuxt-layers/clock#23450c1cf7c65d820b3eb0b75a9fabd6e084da9e
         version: https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)
@@ -747,6 +750,11 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247':
+    resolution: {gitHosted: true, integrity: sha512-0hZT9UcieqeM8cQDBv/zyw09Z3jW0flAgKA2G4c0StoaLwHY2j0QpDNPunDHIFtd++uemavytdP/Zaj+BCF6wA==, tarball: https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247}
+    version: 0.0.0
+    engines: {node: '>=26.13.0'}
 
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e':
     resolution: {gitHosted: true, integrity: sha512-lUsl/CQUVyFL1YhEsX+VGcfPqxS6q6+mZU8r33Wrqt9rqOrUv3WnPqk71L7KmWj561Ax3OooUNhW+pZsiYhX9A==, tarball: https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e}
@@ -2077,8 +2085,8 @@ packages:
     resolution: {integrity: sha512-IBWsY8xznyQrcHn8h4bC8/4ErNke5elzgG8GcqF4RFPw6aHkWWRc7Tgw6upjaTX/CT/yQgqYENkxYsTYN+hW2g==}
     engines: {node: '>=18'}
 
-  croner@11.0.1:
-    resolution: {integrity: sha512-/fmHcoczPy5cMcmJ6ex7J7LAwb545V1dNmRrdDGP3hwStg/06IYP56YgBySCSdWGDz2PJYQyDukaR8b8R5o2HA==}
+  croner@11.1.0:
+    resolution: {integrity: sha512-M22AqGQpnUb35pzV2lu0VNH4M0DzUrcqzkI71K8u6OtbVmkIWH4Jkb+2jwqi1kAooaNezm5AbErJizspj6k4qw==}
     engines: {node: '>=18.0'}
 
   crossws@0.3.5:
@@ -4364,6 +4372,8 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247': {}
+
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)':
     dependencies:
       '@nuxt-layers/error-normalisation': https://codeload.github.com/nuxt-layers/error-normalisation/tar.gz/0f9b3c3eb33f63113232e470ea3c896a07037191
@@ -5832,7 +5842,7 @@ snapshots:
       crc-32: 1.2.2
       readable-stream: 4.8.0
 
-  croner@11.0.1: {}
+  croner@11.1.0: {}
 
   crossws@0.3.5:
     dependencies:
@@ -6448,7 +6458,7 @@ snapshots:
       confbox: 0.3.2
       consola: 3.4.2
       cookie-es: 3.1.1
-      croner: 11.0.1
+      croner: 11.1.0
       crossws: 0.3.5
       db0: 0.3.4
       defu: 6.1.7

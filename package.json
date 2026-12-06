@@ -81,7 +81,7 @@
     "zod": "^4.6.5",
     "@nuxt-layers/error-normalisation": "github:nuxt-layers/error-normalisation#0f9b3c3eb33f63113232e470ea3c896a07037191",
     "@nuxt-layers/temporal-gateway": "github:nuxt-layers/temporal-gateway#2fd937121fa071e470002dda77a56dc69e736e39",
-    "@nuxt-layers/logging": "github:nuxt-layers/logging#2854c4be345a879de8a1777cb1f77cf6b4f51303",
+    "@nuxt-layers/logging": "github:nuxt-layers/logging#1f1272ec07b6d000c8117e2257c45b43006e5ade",
     "@nuxt-layers/ui": "github:nuxt-layers/ui#026bf19005e86bcf1496d7839c16570713aee17c",
     "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#15683b8d933a953a140eb1b464bbc2b6af0f138c"
   },

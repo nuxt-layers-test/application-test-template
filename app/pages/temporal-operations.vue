@@ -62,7 +62,7 @@ async function refresh() {
   failed.value = false
   evidence.value = null
   try {
-    const result = await $fetch<TemporalOperations>('/api/temporal-operations', { cache: 'no-store' })
+    const result = await $fetch<TemporalOperations>('/api/temporal-operations', { cache: 'no-store', retry: 0 })
     if (id === request && admin.value) evidence.value = result
   } catch { if (id === request) failed.value = true }
   finally { if (id === request) pending.value = false }

@@ -159,6 +159,8 @@ test('ordinary Clock GUI works for all local viewers without exposing privileged
         await page.goto(origin + '/clock')
         const panel = page.locator('.clock-diagnostics')
         await panel.locator('time').first().waitFor({ state: 'visible' })
+        await panel.getByRole('navigation', { name: 'Clock sections' }).waitFor()
+        await panel.getByText('Ordinary · not verified', { exact: true }).waitFor()
         assert.match(await panel.locator('time').first().getAttribute('datetime'), /Z$/)
         await panel.getByLabel('Time zone', { exact: true }).selectOption('Asia/Tokyo')
         await panel.getByRole('button', { name: 'Autumn overlap' }).click()

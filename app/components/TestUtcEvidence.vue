@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { data, error, status, refresh } = useFetch('/api/utc-evidence', { server: false, cache: 'no-store', dedupe: 'defer' })
+const { data, error, status, refresh } = useFetch('/api/utc-evidence', { server: false, immediate: false, cache: 'no-store', dedupe: 'defer' })
 const checking = computed(() => !error.value && (status.value === 'idle' || status.value === 'pending') && !data.value)
 const displayClock = ref<number | null>(null)
 const reading = computed(() => {
@@ -34,7 +34,9 @@ const guidance = computed(() => {
 let timer: ReturnType<typeof setInterval> | undefined
 let displayTimer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  // Keep SSR and initial hydration identical; begin client-only polling after mount.
   displayClock.value = Date.now()
+  void refresh()
   timer = setInterval(() => { void refresh() }, 5000)
   displayTimer = setInterval(() => { displayClock.value = Date.now() }, 1000)
 })

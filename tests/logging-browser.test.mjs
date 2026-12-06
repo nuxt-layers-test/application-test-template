@@ -39,6 +39,32 @@ test('signed-in manager reaches the actual Logging GUI via Monitoring and reads 
         await table.getByRole('cell',{name:'Warning',exact:true}).first().waitFor()
         assert.equal(await page.getByText('private-payload-marker',{exact:true}).count(),0)
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'no horizontal page overflow')
+        const panel=page.locator('.logging-panel')
+        const facility=panel.getByRole('navigation',{name:'Logging navigation'})
+        const search=panel.getByRole('searchbox',{name:'Diagnostic code'})
+        const load=panel.getByRole('button',{name:'Load',exact:true})
+        assert.equal(await facility.getByRole('link',{name:'Diagnostic records',exact:true}).getAttribute('aria-current'),'page')
+        assert.equal(await facility.getByRole('link').count(),5)
+        for(const [w,h] of [[320,640],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){
+          await page.setViewportSize({width:w,height:h})
+          for(const target of [...await facility.getByRole('link').all(),search,load]){
+            const box=await target.boundingBox()
+            assert.ok(box&&box.width>=44&&box.height>=44,'44 CSS px touch target')
+          }
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'no horizontal page overflow')
+        }
+        await panel.evaluate(el=>{el.style.maxWidth='390px'})
+        assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'narrow host workspace reflows')
+        await panel.evaluate(el=>{el.style.maxWidth=''})
+        await page.setViewportSize({width,height})
+        await panel.getByRole('searchbox',{name:'Correlation identifier'}).fill('presentation-empty-fixture-6dec2026')
+        await load.click()
+        await panel.getByText('No matching diagnostic records.',{exact:true}).waitFor()
+        assert.equal(await table.count(),0)
+        await panel.getByRole('searchbox',{name:'Correlation identifier'}).clear()
+        assert.equal(await panel.getByText('No matching diagnostic records.',{exact:true}).count(),0)
+        await load.click()
+        await table.getByRole('cell',{name:'session.json-required',exact:true}).first().waitFor()
         for(const name of ['Delivery and sinks','Settings and retention','Exports and data management']) {
           await page.getByRole('link',{name,exact:true}).click()
           await page.getByRole('heading',{name,exact:true}).waitFor()

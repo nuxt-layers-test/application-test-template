@@ -24,7 +24,7 @@ async function request(path:string,body?:object){
 const session=await request('session')
 assert.equal(session.tenantId,tenantId);assert.equal(session.canControl,true)
 const applied=await request('configuration',{confirmed:true})
-assert.ok(['committed','already-applied'].includes(applied.state),'Effective Configuration must be applied')
+assert.ok(['committed','already-applied'].includes(applied.state),'Effective Configuration must be applied: '+JSON.stringify({state:applied.state,stage:applied.stage,reason:applied.reason}))
 assert.match(applied.reference,/^configuration:sha256:[a-f0-9]{64}$/)
 for(const id of mqConsumers){
  const h=await request('history?kind=subscriptions&search='+encodeURIComponent(id))

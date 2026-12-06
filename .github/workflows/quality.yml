@@ -19,3 +19,12 @@ jobs:
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm build
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm test:error-normalisation
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm test:toolchain-sync
+  quality:
+    if: ${{ always() }}
+    needs: [host]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable checks
+        env:
+          HOST_RESULT: ${{ needs.host.result }}
+        run: test "$HOST_RESULT" = success

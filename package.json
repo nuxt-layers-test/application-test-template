@@ -73,8 +73,8 @@
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#0decbacb1c8566ab4e1f9d0b784a27bf4c47115e",
     "nuxt": "4.7.1",
-    "vue": "3.5.46",
-    "vue-router": "5.6.0",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
     "@nuxt-layers/configuration": "github:nuxt-layers/configuration#501c3296bedc7a784b56e4677bb42b147a13d861",
     "@nuxt-layers/clock": "github:nuxt-layers/clock#1a01ad2a42ec4b69037420bad42c5eca6f801228",
     "pg": "^8.23.1",
@@ -91,6 +91,6 @@
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14",
     "tsx": "4.23.15",
-    "playwright": "1.65.1"
+    "playwright": "1.65.2"
   }
 }

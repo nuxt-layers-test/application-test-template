@@ -55,7 +55,7 @@ test('Configuration uses shared UI within the application shell in light and dar
         await edit.click()
         assert.equal(await input.inputValue(), original, 'cancelled draft must not persist')
         await setting.getByRole('button', { name: 'Cancel', exact: true }).click()
-        await page.getByRole('link', { name: 'Applied change history' }).click()
+        await page.getByRole('link', { name: /Applied change history/ }).click()
         await page.getByRole('heading', { level: 1, name: 'Applied change history' }).waitFor()
       } finally { await context.close() }
     }
@@ -104,10 +104,20 @@ test('Configuration adapts to the actual host workspace on phones, tablets and d
         const search = page.getByRole('searchbox', { name: 'Search settings' })
         const setting = page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2, name: 'Tagline', exact: true }) })
         const edit = setting.getByRole('button', { name: 'Change', exact: true })
+        const facility = page.getByRole('navigation', { name: 'Configuration navigation' })
         for (const [width, height] of dimensions) {
           await page.setViewportSize({ width, height })
           await workspace.waitFor()
           const available = (await workspace.boundingBox()).width
+          await facility.waitFor()
+          assert.equal(await facility.getByRole('link', { name: 'Settings', exact: true }).getAttribute('aria-current'), 'page')
+          assert.equal(await facility.getByRole('link').count(), 3)
+          for (const link of await facility.getByRole('link').all()) {
+            const target = await link.boundingBox()
+            assert.ok(target && target.width >= 44 && target.height >= 44, 'navigation touch target')
+            assert.equal(await link.evaluate(el => getComputedStyle(el).textDecorationLine), 'none')
+          }
+          assert.ok((await search.boundingBox()).width >= available - 2, 'search uses available workspace')
           if (available >= 48 * await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))) {
             await compact.waitFor({ state: 'hidden' })
             await nav.getByRole('button', { name: /^Appearance \(/ }).click()
@@ -141,10 +151,18 @@ test('Configuration adapts to the actual host workspace on phones, tablets and d
         await page.setViewportSize({ width: 390, height: 844 })
         await page.getByRole('link', { name: /Changes awaiting a decision/ }).click()
         await page.getByRole('heading', { level: 1, name: 'Changes awaiting a decision' }).waitFor()
+        await facility.getByRole('link', { name: /Changes awaiting a decision/ }).waitFor()
+        assert.equal(await facility.getByRole('link', { name: /Changes awaiting a decision/ }).getAttribute('aria-current'), 'page')
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'pending view reflows')
-        await page.getByRole('link', { name: 'Applied change history' }).click()
+        await page.getByRole('link', { name: /Applied change history/ }).click()
         await page.getByRole('heading', { level: 1, name: 'Applied change history' }).waitFor()
+        await facility.getByRole('link', { name: /Applied change history/ }).waitFor()
+        assert.equal(await facility.getByRole('link', { name: /Applied change history/ }).getAttribute('aria-current'), 'page')
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'history view reflows')
+        await facility.getByRole('link', { name: 'Settings', exact: true }).click()
+        await page.waitForURL(url => url.pathname === '/configuration' && url.searchParams.get('groupId') === group)
+        await facility.getByRole('link', { name: 'Settings', exact: true }).waitFor()
+        assert.equal(await facility.getByRole('link', { name: 'Settings', exact: true }).getAttribute('aria-current'), 'page')
       } finally { await context.close() }
     }
   } finally { await browser.close() }

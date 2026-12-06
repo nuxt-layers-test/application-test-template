@@ -1,6 +1,8 @@
 // Local-only capability composition; no public deployment or real IAM.
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // The current host presents English (UK) content, including client-rendered administration routes.
+  app: { head: { htmlAttrs: { lang: 'en-GB', dir: 'ltr' } } },
   devtools: { enabled: false },
   devServer: { host: 'localhost', port: 3000 },
   extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/ui', '@nuxt-layers/logging/nuxt', '@nuxt-layers/message-queue'],

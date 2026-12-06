@@ -21,14 +21,25 @@ assert.equal(independent.dependencies?.[packageName], spec, 'Independent consume
 let lock = read('pnpm-lock.yaml')
 const verified = read(resolve(source, 'pnpm-lock.yaml'))
 const importerSpec = contents => {
-  const importers = contents.slice(0, contents.indexOf('\npackages:'))
+  // pnpm 12 emits separate manager and project YAML documents. Search each
+  // importers section, never the package or snapshot graph.
   const marker = "      '" + packageName + "':\n        specifier: " + prefix
-  const start = importers.indexOf(marker)
-  assert.ok(start >= 0, 'Missing importer package specifier: ' + packageName)
-  assert.equal(importers.indexOf(marker, start + marker.length), -1, 'Ambiguous importer')
-  const sha = importers.slice(start + marker.length).split('\n')[0]
-  assert.match(sha, /^[a-f0-9]{40}$/)
-  return sha
+  const matches = []
+  for (const document of contents.split(/^---[ \t]*$/m)) {
+    const start = document.indexOf('\nimporters:')
+    const end = document.indexOf('\npackages:', start + 1)
+    if (start < 0 || end < 0) continue
+    const importers = document.slice(start, end)
+    let offset = importers.indexOf(marker)
+    while (offset >= 0) {
+      const sha = importers.slice(offset + marker.length).split('\n')[0]
+      assert.match(sha, /^[a-f0-9]{40}$/)
+      matches.push(sha)
+      offset = importers.indexOf(marker, offset + marker.length)
+    }
+  }
+  assert.equal(matches.length, 1, 'Expected exactly one project importer package specifier: ' + packageName)
+  return matches[0]
 }
 assert.equal(importerSpec(verified), target, 'Independent lockfile is stale')
 const old = importerSpec(lock)

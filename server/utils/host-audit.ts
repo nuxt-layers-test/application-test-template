@@ -1,7 +1,7 @@
 import {createAudit} from '@nuxt-layers/audit'
 import type {Action,Caller,Producer,Resource} from '@nuxt-layers/audit'
 import {createAuditOperator} from '@nuxt-layers/audit/operator-server'
-import {auditPool} from '../../scripts/audit-database.mjs'
+import {auditPool} from './audit-database.mjs'
 import {actors} from './acceptance-fixtures'
 import {resolveLocalTestSession} from './local-test-subject'
 import {loggingTenant} from '../../shared/logging-scope'

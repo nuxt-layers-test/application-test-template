@@ -14,11 +14,14 @@ export async function requireMqSubject(event:RequestEvent,mutation=false){
  if(!subject||mutation&&(subject.role!=='operator'||!subject.fresh))throw createError({statusCode:403,statusMessage:'Message Queue access denied'})
  return subject
 }
-export async function effectiveMqConfiguration(tenantId:string):Promise<MqSnapshot|null>{
+export async function effectiveMqConfiguration(tenantId:string,onUnavailable?:(reason:string)=>void):Promise<MqSnapshot|null>{
+ const unavailable=(reason:string)=>{onUnavailable?.(reason);return null}
  const answer=await getConfiguration({tenantId,keys:messageQueueConfigurationKeys,visibility:'server'})
- if(!answer)return null
+ if(!answer)return unavailable('configuration-scope-unavailable')
+ if(answer.unavailableKeys?.length)return unavailable('configuration-keys-unavailable')
  const settings=messageQueuePolicyFromConfiguration(answer.values)
- if(!settings||messageQueueConfigurationKeys.some(k=>!answer.provenance[k]||answer.revisions[k]?.definitionOwner!=='message-queue'||answer.revisions[k]?.definitionVersion!==1||answer.revisions[k]?.qualification==='legacy-unverified')||answer.unavailableKeys?.length)return null
+ if(!settings)return unavailable('configuration-policy-values-missing-or-invalid')
+ if(messageQueueConfigurationKeys.some(k=>!answer.provenance[k]||answer.revisions[k]?.definitionOwner!=='message-queue'||answer.revisions[k]?.definitionVersion!==1||answer.revisions[k]?.qualification==='legacy-unverified'))return unavailable('configuration-provenance-unqualified')
  const evidence=messageQueueConfigurationKeys.map(k=>[k,answer.values[k],answer.provenance[k],answer.revisions[k]])
  return {settings,reference:'configuration:sha256:'+createHash('sha256').update(JSON.stringify(evidence)).digest('hex')}
 }

@@ -146,7 +146,8 @@ test('bounded records, search, unavailable, empty, pending and failed presentati
       assert.equal(await refresh.isDisabled(),true)
       await page.waitForFunction(()=>document.querySelector('[aria-busy="true"]')!==null)
       // Wait for the intercepted request, then allow it to fail.
-      while(!release)await new Promise(resolve=>setTimeout(resolve,10))
+      for(let attempt=0;!release&&attempt<500;attempt++)await new Promise(resolve=>setTimeout(resolve,10))
+      assert.equal(typeof release,'function')
       release()
       await page.getByRole('alert').filter({hasText:'The observation request failed.'}).waitFor()
       assert.equal(await table.count(),0)

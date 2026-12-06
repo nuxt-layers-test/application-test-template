@@ -7,5 +7,5 @@ allowBuilds:
 # Keep Nuxt's framework-managed dependencies on the verified toolchain.json baseline
 # during fresh lockfile resolution; do not let compatible patch ranges drift.
 overrides:
-  vite: 8.4.0
+  vite: 8.4.1
   nitropack: 2.14.0

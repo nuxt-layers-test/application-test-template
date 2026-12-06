@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AuditOperator from '@nuxt-layers/audit/operator'
+import { AuditOperator } from '#components'
 import type {OperatorRequest,OperatorResult} from '@nuxt-layers/audit/operator-server'
 const {data:session,status}=useTestLocalSession()
 const router=useRouter()

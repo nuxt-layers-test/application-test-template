@@ -23,7 +23,13 @@ test('operator reaches artefact-owned Message Queue from Monitoring; reader cann
     await panel.getByRole('heading',{name:'Message Queue',exact:true}).waitFor()
     const evidence=panel.getByText('Scoped pointer check passed',{exact:true})
     await evidence.waitFor()
-    assert.match(await evidence.getAttribute('class')??'',/border-edge-success-default/)
+    const badgeClass=await evidence.getAttribute('class')??''
+    assert.match(badgeClass,/\bbg-fill-success-default\b/)
+    assert.match(badgeClass,/\btext-pen-success-default\b/)
+    assert.match(badgeClass,/\brounded-full\b/)
+    assert.equal(await evidence.evaluate(el=>el.tagName),'SPAN')
+    assert.equal(await evidence.evaluate(el=>el.tabIndex),-1)
+    assert.equal(await evidence.evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth)),0)
     assert.match(await panel.getByRole('button',{name:'Refresh',exact:true}).getAttribute('class')??'',/rounded-control/)
     if(actor==='alice'){
      const exportButton=panel.getByRole('button',{name:'Export',exact:true})

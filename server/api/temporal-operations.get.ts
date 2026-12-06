@@ -1,12 +1,12 @@
 import { join } from 'node:path'
-import { desktopProvider } from '@nuxt-layers/temporal-gateway/temporal'
+import { desktopProvider } from '@nuxt-layers/temporal-gateway/temporal/client'
 import { observeTemporalOperations } from '@nuxt-layers/temporal-gateway/nuxt/server'
 import { requireLocalInstallationAdministrator } from '../utils/local-test-subject'
 import { qualifiedClock } from '../utils/desktop-utc-reading'
 
 const owner = 'application-test-template'
 const queue = 'application-test-template-operations'
-const revision = '1f774c4aaca833c0dc0a077bfa187ca42127ee62'
+const revision = '8bbeb3eff5245452f6758277bd4bad746712f909'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')

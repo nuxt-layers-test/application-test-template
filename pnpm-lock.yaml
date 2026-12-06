@@ -189,6 +189,9 @@ importers:
 
   .:
     dependencies:
+      '@nuxt-layers/audit':
+        specifier: github:nuxt-layers/audit#350886aefea9d9d2300740ef1009b981ce3d6d47
+        version: https://codeload.github.com/nuxt-layers/audit/tar.gz/350886aefea9d9d2300740ef1009b981ce3d6d47
       '@nuxt-layers/clock':
         specifier: github:nuxt-layers/clock#23450c1cf7c65d820b3eb0b75a9fabd6e084da9e
         version: https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)
@@ -747,6 +750,11 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/350886aefea9d9d2300740ef1009b981ce3d6d47':
+    resolution: {gitHosted: true, integrity: sha512-KhbeJ8SmCDKkPLhMxHsSmMidstv0cwlnxsKybz7qOBrTsN7YSldJ9LqbbhS8Yvh4PAyEp6Z4ta/ukGpldcxDOQ==, tarball: https://codeload.github.com/nuxt-layers/audit/tar.gz/350886aefea9d9d2300740ef1009b981ce3d6d47}
+    version: 0.0.0
+    engines: {node: '>=26.13.0'}
 
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e':
     resolution: {gitHosted: true, integrity: sha512-lUsl/CQUVyFL1YhEsX+VGcfPqxS6q6+mZU8r33Wrqt9rqOrUv3WnPqk71L7KmWj561Ax3OooUNhW+pZsiYhX9A==, tarball: https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e}
@@ -4363,6 +4371,8 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
+
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/350886aefea9d9d2300740ef1009b981ce3d6d47': {}
 
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)':
     dependencies:

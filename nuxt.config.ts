@@ -5,11 +5,11 @@ export default defineNuxtConfig({
   app: { head: { htmlAttrs: { lang: 'en-GB', dir: 'ltr' } } },
   devtools: { enabled: false },
   devServer: { host: 'localhost', port: 3000 },
-  extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/ui', '@nuxt-layers/logging/nuxt', '@nuxt-layers/message-queue', '@nuxt-layers/temporal-gateway/nuxt'],
+  extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/ui', '@nuxt-layers/logging/nuxt', '@nuxt-layers/message-queue', '@nuxt-layers/temporal-gateway/nuxt', '@nuxt-layers/audit/nuxt'],
   css: ['~/assets/css/capabilities.css'],
   configuration: { signIn: '/sign-in' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
-  routeRules: { '/admin/infrastructure/temporal': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } }, '/configuration': { ssr: false }, '/configuration/**': { ssr: false }, '/logging': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/logging/**': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/message-queue': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } } },
+  routeRules: { '/audit': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' } }, '/admin/infrastructure/temporal': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } }, '/configuration': { ssr: false }, '/configuration/**': { ssr: false }, '/logging': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/logging/**': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/message-queue': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } } },
   // Nuxt's serial builders add the legacy option after assembling Vite configuration.
   // Vite's mutable config hook runs before resolution and deprecation diagnostics.
   vite: {

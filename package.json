@@ -88,7 +88,7 @@
     "@nuxt-layers/logging": "github:nuxt-layers/logging#7fbfcaf4d61323228e3304d291b9bea7a58f3173",
     "@nuxt-layers/ui": "github:nuxt-layers/ui#026bf19005e86bcf1496d7839c16570713aee17c",
     "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#604641eedf6ed9597e655795a9c3e4aeb89b91fa",
-    "@nuxt-layers/audit": "github:nuxt-layers/audit#dbf10b244b48fcd8c3f9b3f0b9b2945d1b6f613b"
+    "@nuxt-layers/audit": "github:nuxt-layers/audit#c7cce20a7244eee141444763d51568bb73c41e89"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

@@ -50,3 +50,13 @@ test('Temporal administration page prohibits caching, framing and referrer discl
   assert.match(response.headers.get('content-security-policy')??'',/frame-ancestors 'none'/)
   assert.equal(response.headers.get('referrer-policy'),'no-referrer')
 })
+
+test('host documents declare their current English language and direction before hydration',async()=>{
+  for(const path of ['/admin','/admin/infrastructure/temporal?section=executions']){
+    const response=await send(path)
+    assert.equal(response.status,200)
+    const html=(await response.text()).match(/<html\b[^>]*>/i)?.[0]??''
+    assert.match(html,/\blang=["']en-GB["']/i)
+    assert.match(html,/\bdir=["']ltr["']/i)
+  }
+})

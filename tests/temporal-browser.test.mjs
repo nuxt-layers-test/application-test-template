@@ -3,7 +3,19 @@ import test from 'node:test'
 import { chromium } from 'playwright'
 const origin='http://localhost:3000', path='/admin/infrastructure/temporal'
 const dimensions=[[320,640],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]
-const sections=['Overview','Workers','Executions and schedules','Failures and reconciliation']
+const axeScript=process.env.APPLICATION_TEST_AXE_SCRIPT
+async function checkAccessibility(page){
+  if(!axeScript){
+    assert.notEqual(process.env.APPLICATION_TEST_EXPECT_TEMPORAL,'ready','Real acceptance requires the approved axe script from logging-test')
+    return
+  }
+  if(!await page.evaluate(()=>typeof globalThis.axe?.run==='function'))await page.addScriptTag({path:axeScript})
+  const violations=await page.evaluate(async()=>{
+    const result=await globalThis.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})
+    return result.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))
+  })
+  assert.deepEqual(violations,[],'No serious or critical WCAG axe findings')
+}
 async function login(context,actor){
   const response=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin},data:{actor}})
   assert.equal(response.status(),200)
@@ -62,6 +74,7 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         assert.equal(await page.getByRole('main').count(),1)
         const readiness=panel.getByRole('status').filter({hasText:/^(Ready|Degraded or unavailable|Not configured)$/})
         await readiness.waitFor()
+        await checkAccessibility(page)
         if(process.env.APPLICATION_TEST_EXPECT_TEMPORAL==='ready')assert.equal(await readiness.textContent(),'Ready')
         const refresh=panel.getByRole('button',{name:'Refresh observations'})
         const response=page.waitForResponse(r=>r.url()===origin+'/api/temporal-operations'&&r.request().method()==='GET')
@@ -70,10 +83,12 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         await readiness.waitFor()
         await select(page,'Workers')
         await panel.getByText(/Recent provider pollers are not proof of live workers/).waitFor()
+        await checkAccessibility(page)
         await select(page,'Executions and schedules')
         await panel.getByText(/First provider page only/).waitFor()
         const search=panel.getByRole('searchbox',{name:'Search references or statuses'})
         await search.waitFor()
+        await checkAccessibility(page)
         for(const [w,h] of dimensions){
           await page.setViewportSize({width:w,height:h})
           await geometry(page,[...await nav.getByRole('link').all(),search,refresh])
@@ -83,6 +98,7 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         await panel.evaluate(el=>{el.style.maxWidth=''})
         await select(page,'Failures and reconciliation')
         await panel.getByText(/Uncertain operation receipts and business reconciliation/).waitFor()
+        await checkAccessibility(page)
         assert.equal(await panel.getByRole('button',{name:/^(cancel|drain|retry|force success)$/i}).count(),0)
         await select(page,'Overview')
         await readiness.waitFor()
@@ -120,6 +136,9 @@ test('bounded records, search, unavailable, empty, pending and failed presentati
       await table.getByRole('cell',{name:ref,exact:true}).waitFor()
       await table.getByRole('cell',{name:'Failed',exact:true}).waitFor()
       await schedules.getByRole('cell',{name:'Paused',exact:true}).waitFor()
+      await checkAccessibility(page)
+      const fixturePanel=page.locator('.temporal-panel')
+      await geometry(page,[...await fixturePanel.getByRole('navigation').getByRole('link').all(),fixturePanel.getByRole('searchbox'),fixturePanel.getByRole('button',{name:'Refresh observations'})])
       const search=page.getByRole('searchbox',{name:'Search references or statuses'})
       await search.fill('running')
       await table.getByRole('cell',{name:second,exact:true}).waitFor()

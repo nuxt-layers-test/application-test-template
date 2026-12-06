@@ -57,16 +57,20 @@ async function applyConfiguration(){
    <NuxtLink v-if="!session?.actor" to="/sign-in">Sign in</NuxtLink>
   </UiSurface>
   <template v-else-if="access">
-   <UiSurface as="div" class="space-y-step-sm">
-    <p class="text-caption text-pen-muted-default">Local synthetic {{ session?.actor==='admin'?'installation':'tenant' }} scope · {{ access.role }} · qualified Clock required</p>
-    <template v-if="access.canControl">
-     <label class="flex items-center gap-step-sm"><input v-model="confirmed" type="checkbox" :disabled="applying"> Confirm application of effective Configuration for this scope</label>
-     <UiButton :disabled="!confirmed" :busy="applying" @click="applyConfiguration">Apply effective Configuration</UiButton>
-     <p role="status">{{ notice }}</p>
+   <Operations :key="access.tenantId+'-'+generation" :load="load" :query="load" :control="access.canControl?control:undefined" :replay="access.canControl?replay:undefined" :export-data="access.canControl?exportData:undefined">
+    <template #scope>
+     <p class="text-caption text-pen-muted-default">Local synthetic {{ session?.actor==='admin'?'installation':'tenant' }} scope · {{ access.role }} · qualified Clock required</p>
+     <p v-if="notice" role="status" class="text-body wrap-anywhere">{{ notice }}</p>
     </template>
-    <p v-else-if="access.role==='operator'" class="text-caption">Sign in again for protected operations.</p>
-   </UiSurface>
-   <Operations :key="access.tenantId+'-'+generation" :load="load" :query="load" :control="access.canControl?control:undefined" :replay="access.canControl?replay:undefined" :export-data="access.canControl?exportData:undefined" />
+    <template #administration>
+     <UiSurface v-if="access.canControl" as="div" class="space-y-step-sm">
+      <h3 class="text-heading font-semibold">Effective Configuration</h3>
+      <label class="flex min-h-[44px] items-center gap-step-sm"><input v-model="confirmed" type="checkbox" :disabled="applying"> Confirm application of effective Configuration for this scope</label>
+      <UiButton touch-target :disabled="!confirmed" :busy="applying" @click="applyConfiguration">Apply effective Configuration</UiButton>
+     </UiSurface>
+     <p v-else-if="access.role==='operator'" class="text-caption">Sign in again for protected operations.</p>
+    </template>
+   </Operations>
   </template>
  </section>
 </template>

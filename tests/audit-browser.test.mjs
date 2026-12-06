@@ -15,8 +15,15 @@ test('Audit workspace through Monitoring, real evidence, modes and responsive re
    await page.getByRole('button',{name:'Monitoring',exact:true}).click()
    await page.getByRole('link',{name:'Audit',exact:true}).click();await page.waitForURL('**/audit')
    const panel=page.locator('.audit-panel');await panel.getByRole('heading',{name:'Audit',exact:true}).waitFor()
-   await panel.getByRole('button',{name:'Load',exact:true}).click()
-   await panel.getByText('observed',{exact:true}).waitFor()
+   await panel.getByText('Observed',{exact:true}).waitFor()
+   await panel.getByText('Accepted evidence',{exact:true}).waitFor()
+   await panel.getByRole('button',{name:'Refresh',exact:true}).click()
+   await panel.getByText('Observed',{exact:true}).waitFor()
+   await panel.getByRole('button',{name:'Governed controls',exact:true}).click()
+   await panel.getByLabel('Action',{exact:true}).selectOption('hold')
+   assert.equal(await panel.getByRole('button',{name:'Submit protected action'}).isDisabled(),true)
+   await panel.getByRole('button',{name:'Cancel',exact:true}).click()
+   assert.equal(await panel.getByLabel('Action',{exact:true}).inputValue(),'')
    await panel.getByRole('button',{name:'Evidence',exact:true}).click()
    await panel.getByRole('button',{name:'Apply filters'}).click()
    const table=panel.getByRole('table',{name:'Evidence'});await table.getByRole('cell',{name:'acceptance.fixture',exact:true}).first().waitFor()
@@ -27,7 +34,7 @@ test('Audit workspace through Monitoring, real evidence, modes and responsive re
    }
    await panel.evaluate(el=>{el.style.maxWidth='390px'});assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'workspace reflows');await panel.evaluate(el=>{el.style.maxWidth=''})
    await panel.getByRole('button',{name:'Integrity and coverage',exact:true}).click()
-   await panel.getByRole('button',{name:'Verify evidence',exact:true}).click();await panel.getByText('verified',{exact:true}).waitFor()
+   await panel.getByRole('button',{name:'Verify evidence',exact:true}).click();await panel.getByText('Verified',{exact:true}).waitFor()
   }finally{await context.close()}
  }}finally{await browser.close()}
 })

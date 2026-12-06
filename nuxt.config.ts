@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   app: { head: { htmlAttrs: { lang: 'en-GB', dir: 'ltr' } } },
   devtools: { enabled: false },
   devServer: { host: 'localhost', port: 3000 },
-  extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/ui', '@nuxt-layers/logging/nuxt', '@nuxt-layers/message-queue'],
+  extends: ['@nuxt-layers/theme-manager', '@nuxt-layers/configuration', '@nuxt-layers/clock', '@nuxt-layers/ui', '@nuxt-layers/logging/nuxt', '@nuxt-layers/message-queue', '@nuxt-layers/temporal-gateway/nuxt'],
   css: ['~/assets/css/capabilities.css'],
   configuration: { signIn: '/sign-in' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
@@ -28,5 +28,5 @@ export default defineNuxtConfig({
       },
     }],
   },
-  runtimeConfig: { themeManager: { mode: 'test' }, logging: { presentation: true, origin: 'http://localhost:3000' }, public: { loggingPresentation: true, loggingQueryDefaults: { tenantId: '', source: '', autoLoad: false } } },
+  runtimeConfig: { themeManager: { mode: 'test' }, logging: { presentation: true, origin: 'http://localhost:3000' }, public: { temporalGatewayPresentation: true, loggingPresentation: true, loggingQueryDefaults: { tenantId: '', source: '', autoLoad: false } } },
 })

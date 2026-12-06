@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+const revision=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).dependencies['@nuxt-layers/temporal-gateway'].split('#')[1]
 const origin='http://localhost:3000'
 const send=(path,options={})=>fetch(origin+path,{...options,signal:AbortSignal.timeout(20000)})
 const session='/api/local-test-session', endpoint='/api/temporal-operations'
@@ -20,6 +22,7 @@ test('Temporal operations API is installation-admin-only and redacted',async()=>
         const view=await r.json()
         assert.equal(view.namespace,'nl-application-test-template')
         assert.equal(view.source,'temporal-provider')
+        assert.equal(view.adapterRevision,revision)
         assert(['ready','degraded','not-configured'].includes(view.state))
         if(process.env.APPLICATION_TEST_EXPECT_TEMPORAL==='ready'){
           assert.equal(view.state,'ready')

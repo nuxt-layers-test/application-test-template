@@ -42,3 +42,11 @@ test('Temporal operations API is installation-admin-only and redacted',async()=>
     }finally{await send(session,{method:'DELETE',headers:{Cookie:cookie,Origin:origin}})}
   }
 })
+
+test('Temporal administration page prohibits caching, framing and referrer disclosure',async()=>{
+  const response=await send('/admin/infrastructure/temporal?section=executions')
+  assert.equal(response.status,200)
+  assert.match(response.headers.get('cache-control')??'',/no-store/)
+  assert.match(response.headers.get('content-security-policy')??'',/frame-ancestors 'none'/)
+  assert.equal(response.headers.get('referrer-policy'),'no-referrer')
+})

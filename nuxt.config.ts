@@ -7,7 +7,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/capabilities.css'],
   configuration: { signIn: '/sign-in' },
   // Local synthetic credentials belong to browser HTTP requests, not SSR internal fetches.
-  routeRules: { '/configuration': { ssr: false }, '/configuration/**': { ssr: false }, '/logging': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/logging/**': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/message-queue': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } } },
+  routeRules: { '/admin/infrastructure/temporal': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } }, '/configuration': { ssr: false }, '/configuration/**': { ssr: false }, '/logging': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/logging/**': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } }, '/message-queue': { ssr: false, headers: { 'Content-Security-Policy': "frame-ancestors 'none'" } } },
   // Nuxt's serial builders add the legacy option after assembling Vite configuration.
   // Vite's mutable config hook runs before resolution and deprecation diagnostics.
   vite: {

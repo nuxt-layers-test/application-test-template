@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       '@nuxt-layers/audit':
-        specifier: github:nuxt-layers/audit#aa66c62ac815047d333c3e9ca4fe232e512d825e
-        version: https://codeload.github.com/nuxt-layers/audit/tar.gz/aa66c62ac815047d333c3e9ca4fe232e512d825e
+        specifier: github:nuxt-layers/audit#c5a9f1a0e0240c6fc1cadb213245278f2ee6f247
+        version: https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247
       '@nuxt-layers/clock':
         specifier: github:nuxt-layers/clock#23450c1cf7c65d820b3eb0b75a9fabd6e084da9e
         version: https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)
@@ -751,8 +751,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/aa66c62ac815047d333c3e9ca4fe232e512d825e':
-    resolution: {gitHosted: true, integrity: sha512-Bp40xnk0PXo9EC/gMNr8SNbp5IVECZh+keYiq7cUkPS7ksuMY4qwh+8I5KjGgSL6A1gXhEHI5ZewoaODugjm1g==, tarball: https://codeload.github.com/nuxt-layers/audit/tar.gz/aa66c62ac815047d333c3e9ca4fe232e512d825e}
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247':
+    resolution: {gitHosted: true, integrity: sha512-0hZT9UcieqeM8cQDBv/zyw09Z3jW0flAgKA2G4c0StoaLwHY2j0QpDNPunDHIFtd++uemavytdP/Zaj+BCF6wA==, tarball: https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247}
     version: 0.0.0
     engines: {node: '>=26.13.0'}
 
@@ -4372,7 +4372,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/aa66c62ac815047d333c3e9ca4fe232e512d825e': {}
+  '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/c5a9f1a0e0240c6fc1cadb213245278f2ee6f247': {}
 
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)':
     dependencies:

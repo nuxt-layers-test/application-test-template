@@ -6,7 +6,7 @@ import { qualifiedClock } from '../utils/desktop-utc-reading'
 
 const owner = 'application-test-template'
 const queue = 'application-test-template-operations'
-const revision = 'c211a265559cdc0798f63676e3141732a345228e'
+const revision = '1f774c4aaca833c0dc0a077bfa187ca42127ee62'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')

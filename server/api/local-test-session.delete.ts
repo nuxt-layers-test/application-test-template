@@ -1,7 +1,9 @@
+import { reportHostFailure } from '../utils/host-logging'
 import { endLocalTestSession } from '../utils/local-test-subject'
 
-export default defineEventHandler(event => {
+export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
-  endLocalTestSession(event)
+  try { endLocalTestSession(event) }
+  catch (error) { throw await reportHostFailure(event, error) }
   return { actor: null, synthetic: true as const }
 })

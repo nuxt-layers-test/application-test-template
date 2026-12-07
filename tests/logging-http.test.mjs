@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { writeFileSync } from 'node:fs'
-import { operation, createDiagnostic, tenant, source, query } from './logging-helpers.mjs'
+import { operation, createDiagnostic, tenant, source, query, origin, headers } from './logging-helpers.mjs'
 assert.match(process.env.APPLICATION_TEST_TOKEN ?? '', /^[a-f0-9]{64}$/)
 
 test('authorised source discovery is scoped to the authenticated installation or tenant', async () => {
@@ -21,6 +21,7 @@ test('actual normalised host errors survive durable intake without exposing priv
   assert.ok(['verified','unknown'].includes(record.timeQuality))
   if (process.env.APPLICATION_TEST_EXPECT_UTC === 'qualified') assert.equal(record.timeQuality,'verified')
   assert.deepEqual(record.attributes,{})
+  assert.match(record.correlation, /^[0-9a-f-]{36}$/)
   for(const key of ['raw','cause','messageKey','outcome','retry']) assert.equal(Object.hasOwn(record,key),false)
   assert.equal(JSON.stringify(record).includes('private-payload-marker'),false)
   const delivery=await operation('alice','delivery',query(tenant.alice,{id:record.id}))
@@ -38,4 +39,29 @@ test('origin, browser intake and unapproved privileged operations fail closed', 
   const forbidden=await operation('alice','erase',{tenantId:tenant.alice,source,id:'unknown-record'})
   assert.ok(['blocked','rejected'].includes(forbidden.body.status))
   assert.equal((await operation('alice','sources',{tenantId:tenant.alice,actor:'admin'})).body.status,'rejected')
+})
+
+
+test('actual unauthenticated and forbidden host requests produce separately scoped diagnostics', async () => {
+  const cases = [
+    { reader: 'admin', target: tenant.admin, code: 'session.invalid-credentials', request: () => fetch(origin + '/api/local-test-session', {method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({actor:'admin'})}), status:401 },
+    { reader: 'alice', target: tenant.alice, code: 'session.administrator-required', request: () => fetch(origin + '/api/utc-now',{headers:headers('alice')}), status:403 },
+  ]
+  for (const item of cases) {
+    const filter=query(item.target,{code:item.code})
+    const before=await operation(item.reader,'records',filter)
+    assert.equal(before.body.status,'completed')
+    const known=new Set(before.body.records.map(r=>r.id))
+    const response=await item.request()
+    assert.equal(response.status,item.status)
+    assert.equal(response.headers.get('set-cookie'),null)
+    const after=await operation(item.reader,'records',filter)
+    assert.equal(after.body.status,'completed')
+    const record=after.body.records.find(r=>!known.has(r.id))
+    assert.ok(record,'Actual denial must produce a new persisted diagnostic')
+    assert.equal(record.tenantId,item.target)
+    assert.match(record.correlation,/^[0-9a-f-]{36}$/)
+    assert.deepEqual(record.attributes,{})
+    assert.equal((await operation('outsider','records',query(item.target,{id:record.id}))).body.status,'rejected')
+  }
 })

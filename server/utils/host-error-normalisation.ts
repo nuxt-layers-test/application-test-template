@@ -12,12 +12,13 @@ const policies = {
   'session.json-required': { status: 415, message: 'JSON required', category: 'invalid', retry: 'no', outcome: 'rejected' },
   'session.invalid-body': { status: 400, message: 'Invalid JSON body', category: 'invalid', retry: 'no', outcome: 'rejected' },
   'utc.assurance.unavailable': { status: 503, message: 'Current UTC assurance unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
+  'clock.configuration.unavailable': { status: 503, message: 'Clock configuration unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
   'clock.sample.unavailable': { status: 503, message: 'Clock sample unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
 } as const satisfies Record<string, ErrorPolicy>
 
 export type HostErrorCode = keyof typeof policies
 export const hostErrorCatalogue: Catalogue = {
-  schemaVersion: 1, source: 'application-test-template', revision: '1',
+  schemaVersion: 1, source: 'application-test-template', revision: '2',
   definitions: Object.entries(policies).map(([code, policy]) => ({
     inputCode: code, code, category: policy.category, messageKey: 'application.error.' + code,
     retry: policy.retry, severity: policy.status >= 500 ? 'error' : 'warning',
@@ -25,10 +26,17 @@ export const hostErrorCatalogue: Catalogue = {
 }
 
 /** Only source-owned call sites choose a code. No exception properties cross this boundary. */
-export function hostErrorProjection(code: HostErrorCode, raw?: unknown) {
+const ownedErrors = new WeakMap<object, HostErrorCode>()
+export function hostErrorCode(error: unknown): HostErrorCode | undefined {
+  return error !== null && typeof error === 'object' ? ownedErrors.get(error) : undefined
+}
+
+export function hostErrorProjection(code: HostErrorCode, raw?: unknown, correlation?: string) {
   const policy = policies[code]
-  const result = normaliseError(raw, code, hostErrorCatalogue, { outcome: policy.outcome }, { publicCode: true, diagnostic: true })
-  return { diagnostic: result.diagnostic, error: createError({ statusCode: policy.status, statusMessage: policy.message, data: result.public }) }
+  const result = normaliseError(raw, code, hostErrorCatalogue, { outcome: policy.outcome, correlation }, { publicCode: true, diagnostic: true, correlation: true })
+  const error = createError({ statusCode: policy.status, statusMessage: policy.message, data: result.public })
+  ownedErrors.set(error, code)
+  return { diagnostic: result.diagnostic, error }
 }
 
 export function hostHttpError(code: HostErrorCode, raw?: unknown) {

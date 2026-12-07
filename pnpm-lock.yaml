@@ -233,8 +233,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nuxt-layers-test/development-tools':
-        specifier: github:nuxt-layers-test/development-tools#change/central-catalogue-and-test-helpers
-        version: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5
+        specifier: github:nuxt-layers-test/development-tools#master
+        version: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/f3ed5a75f0a65b1fb752e3a69c5e8e8c665a9d3f9f65f749da26242753a8632a
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -754,8 +754,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5':
-    resolution: {gitHosted: true, integrity: sha512-PjPIwJsOLAX0u4gv8fM3f+m0ST4Fwa+2+FgJHd9C7GjJYSDfJBFWDuYRKu7Ck/0lioSAqLAW8jVh/jXm2ofdIw==, tarball: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5}
+  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/f3ed5a75f0a65b1fb752e3a69c5e8e8c665a9d3f9f65f749da26242753a8632a':
+    resolution: {gitHosted: true, integrity: sha512-eNOJRGc5z7xHLjMtzLI1KwSGs9BRjgaR9SIekCPX5XFXZcjCWKsAezDepodx53eEGLadZMwWGBmTU97thD0scQ==, tarball: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/f3ed5a75f0a65b1fb752e3a69c5e8e8c665a9d3f9f65f749da26242753a8632a}
     version: 0.1.0
     engines: {node: '>=22', pnpm: 12.25.1}
     hasBin: true
@@ -4381,7 +4381,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5': {}
+  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/f3ed5a75f0a65b1fb752e3a69c5e8e8c665a9d3f9f65f749da26242753a8632a': {}
 
   '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/97334f8946d96a15a15b29e2c8cbc353c209a68a': {}
 

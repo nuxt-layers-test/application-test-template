@@ -16,6 +16,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Resolve accepted provider ref
+        run: git ls-remote --exit-code https://github.com/nuxt-layers-test/development-tools.git refs/heads/master
       - name: Resolve and verify frozen install
         run: |
           npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --lockfile-only --no-frozen-lockfile

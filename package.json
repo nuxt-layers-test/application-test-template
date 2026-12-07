@@ -98,6 +98,6 @@
     "vue-tsc": "3.3.14",
     "tsx": "4.23.15",
     "playwright": "1.65.2",
-    "@nuxt-layers-test/development-tools": "github:nuxt-layers-test/development-tools#3e73337e9500502f06a65dea7a1174d63c21d6b18436761bb8885331224bb6e9"
+    "@nuxt-layers-test/development-tools": "github:nuxt-layers-test/development-tools#master"
   }
 }

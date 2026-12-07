@@ -1,0 +1,299 @@
+{
+  "groups": [
+    {
+      "name": "theme-manager",
+      "complete": false,
+      "entries": [
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/theme-manager\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/theme-manager"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "runtimeConfig:"
+        }
+      ]
+    },
+    {
+      "name": "ui",
+      "complete": false,
+      "entries": [
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/ui\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/ui"
+        }
+      ]
+    },
+    {
+      "name": "configuration",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/plugins/composition.ts"
+        },
+        {
+          "path": "server/utils/owner-connection.ts"
+        },
+        {
+          "path": "scripts/migrate.mjs"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/configuration\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/configuration"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "configuration: { signIn:"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "routeRules:"
+        }
+      ]
+    },
+    {
+      "name": "clock",
+      "complete": false,
+      "entries": [
+        {
+          "path": "app/pages/clock.vue"
+        },
+        {
+          "path": "server/api/clock-sample.get.ts"
+        },
+        {
+          "path": "shared/clock-preferences.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/clock\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/clock"
+        }
+      ]
+    },
+    {
+      "name": "error-normalisation",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/utils/host-error-normalisation.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/error-normalisation\":"
+        }
+      ]
+    },
+    {
+      "name": "logging",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/plugins/logging.ts"
+        },
+        {
+          "path": "server/utils/host-logging.ts"
+        },
+        {
+          "path": "server/utils/logging-database.ts"
+        },
+        {
+          "path": "server/middleware/logging-boundary.ts"
+        },
+        {
+          "path": "app/middleware/logging-presentation.ts"
+        },
+        {
+          "path": "server/utils/logging-clock.ts"
+        },
+        {
+          "path": "shared/logging-scope.ts"
+        },
+        {
+          "path": "scripts/migrate-logging.mjs"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/logging\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/logging"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "runtimeConfig:"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "routeRules:"
+        }
+      ]
+    },
+    {
+      "name": "message-queue",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/utils/message-queue-runtime.ts"
+        },
+        {
+          "path": "server/utils/message-queue-http.ts"
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts"
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts"
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts"
+        },
+        {
+          "path": "server/api/message-queue/session.get.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/message-queue\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/message-queue"
+        },
+        {
+          "path": "app/pages/message-queue.vue",
+          "range": [
+            1,
+            35
+          ]
+        },
+        {
+          "path": "app/pages/message-queue.vue",
+          "range": [
+            50,
+            60
+          ]
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "routeRules:"
+        }
+      ]
+    },
+    {
+      "name": "temporal-gateway",
+      "complete": false,
+      "entries": [
+        {
+          "path": "app/pages/temporal-operations.vue"
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/temporal-gateway\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/temporal-gateway"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "runtimeConfig:"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "routeRules:"
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "complete": false,
+      "entries": [
+        {
+          "path": "app/pages/audit.vue"
+        },
+        {
+          "path": "server/api/audit-operation.post.ts"
+        },
+        {
+          "path": "server/utils/audit-database.mjs"
+        },
+        {
+          "path": "scripts/migrate-audit.mjs"
+        },
+        {
+          "path": "scripts/audit-database.mjs"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/audit\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/audit"
+        },
+        {
+          "path": "server/utils/host-audit.ts",
+          "range": [
+            1,
+            43
+          ]
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "routeRules:"
+        }
+      ]
+    }
+  ]
+}

@@ -72,7 +72,10 @@
     "db:migrate:audit": "node scripts/migrate-audit.mjs",
     "test:audit-http": "node --env-file=.env.application-test --test tests/audit-http.test.mjs",
     "test:audit-browser": "node --env-file=.env.application-test --test tests/audit-browser.test.mjs",
-    "test:audit-postgres": "node --test tests/audit-postgres.test.mjs"
+    "test:audit-postgres": "node --test tests/audit-postgres.test.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs layout && node scripts/check-architecture.mjs composition scripts/architecture-composition.json --report",
+    "test:architecture": "node --test tests/architecture-checks.test.mjs",
+    "check:architecture:strict": "node scripts/check-architecture.mjs layout && node scripts/check-architecture.mjs composition scripts/architecture-composition.json"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#0decbacb1c8566ab4e1f9d0b784a27bf4c47115e",

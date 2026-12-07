@@ -6,7 +6,9 @@ const origin = 'http://localhost:3000'
 const endpoint = '/api/local-test-session'
 const group = '01900000-0000-7000-8000-000000000001'
 const send = (path, options = {}) => fetch(origin + path, { ...options, signal: AbortSignal.timeout(15000) })
-const login = (actor, headers = {}) => send(endpoint, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify({ actor }) })
+const token = process.env.APPLICATION_TEST_TOKEN
+assert.match(token ?? '', /^[a-f0-9]{64}$/)
+const login = (actor, headers = {}) => send(endpoint, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'x-configuration-test-token': token, ...headers }, body: JSON.stringify({ actor }) })
 const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0]
 
 test('local session supports ordinary browser requests, actor isolation, rotation and revocation', async () => {
@@ -18,6 +20,15 @@ test('local session supports ordinary browser requests, actor isolation, rotatio
   assert.equal((await login('alice', { Origin: 'http://localhost:3109' })).status, 403)
   assert.equal((await login('alice', { 'Sec-Fetch-Site': 'cross-site' })).status, 403)
   assert.equal((await send(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"actor":"alice"}' })).status, 403)
+  for (const credential of ['', '0'.repeat(64)]) {
+    const refused = await login('admin', { 'x-configuration-test-token': credential })
+    assert.equal(refused.status, 401)
+    assert.equal(refused.headers.get('set-cookie'), null)
+    assert.match(refused.headers.get('cache-control') ?? '', /no-store/)
+  }
+  const missing = await send(endpoint, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ actor: 'admin' }) })
+  assert.equal(missing.status, 401)
+  assert.equal(missing.headers.get('set-cookie'), null)
   assert.equal((await login('unknown')).status, 400)
   const signedIn = await login('alice')
   assert.equal(signedIn.status, 200)
@@ -38,6 +49,9 @@ test('local session supports ordinary browser requests, actor isolation, rotatio
   assert.equal((await send('/api/utc-evidence', { headers })).status, 403)
   assert.equal((await send('/api/clock-sample', { headers: { ...headers, 'x-configuration-test-actor': 'alice', 'x-configuration-test-token': '0'.repeat(64) } })).status, 401)
   assert.equal((await send(endpoint, { method: 'DELETE', headers: { ...headers, Origin: 'http://example.invalid' } })).status, 403)
+  const deniedSwitch = await login('admin', { ...headers, 'x-configuration-test-token': '' })
+  assert.equal(deniedSwitch.status, 401)
+  assert.deepEqual(await (await send(endpoint, { headers })).json(), { actor: 'alice', synthetic: true })
   const switched = await login('outsider', headers)
   assert.equal(switched.status, 200)
   const second = cookieOf(switched)

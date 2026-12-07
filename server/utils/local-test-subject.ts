@@ -68,6 +68,10 @@ export function requireLocalSessionMutation(event: RequestEvent) {
 
 export function createLocalTestSession(event: RequestEvent, actor: unknown) {
   requireLocalSessionMutation(event)
+  const token = getRequestHeader(event, 'x-configuration-test-token')
+  if (!token || !/^[a-f0-9]{64}$/.test(token) || !timingSafeEqual(Buffer.from(token), Buffer.from(requireLocalTestToken()))) {
+    throw hostHttpError('session.invalid-credentials')
+  }
   if (!isActor(actor)) throw hostHttpError('session.invalid-identity')
   const now = Date.now()
   for (const [id, session] of sessions) if (session.expiresAt <= now) sessions.delete(id)

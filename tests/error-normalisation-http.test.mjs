@@ -28,7 +28,7 @@ const hostProjection = (code, category, retry) => ({
 test('real session rejection returns only the approved public projection', async () => {
   const marker = 'private-payload-marker'
   const response = await request('/api/local-test-session', {
-    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'x-configuration-test-token': token },
     body: JSON.stringify({ actor: marker }),
   })
   const body = await failure(response, 400, hostProjection('session.invalid-identity', 'invalid', 'no'))

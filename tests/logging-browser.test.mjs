@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { chromium } from 'playwright'
 import { origin, tenant, source } from './logging-helpers.mjs'
 async function login(context,actor) {
-  const response=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin},data:{actor}})
+  const response=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin,'x-configuration-test-token':process.env.APPLICATION_TEST_TOKEN},data:{actor}})
   assert.equal(response.status(),200)
 }
 test('signed-in manager reaches the actual Logging GUI via Monitoring and reads a normalised record', {timeout:120000}, async () => {

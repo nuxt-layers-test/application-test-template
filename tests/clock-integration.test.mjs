@@ -102,7 +102,7 @@ test('functional navigation uses outline icons in both colour modes', { timeout:
       const context = await browser.newContext({ colorScheme: mode, viewport: { width: 1280, height: 900 } })
       try {
         await context.addCookies([{ name: 'test-colour-mode', value: mode, url: origin }])
-        const session = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor: 'admin' } })
+        const session = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin, 'x-configuration-test-token': token }, data: { actor: 'admin' } })
         assert.equal(session.status(), 200)
         const page = await context.newPage()
         await page.goto(origin + '/admin')
@@ -153,7 +153,7 @@ test('ordinary Clock GUI works for all local viewers without exposing privileged
       try {
         const page = await context.newPage()
         if (actor) {
-          const response = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor } })
+          const response = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin, 'x-configuration-test-token': token }, data: { actor } })
           assert.equal(response.status(), 200)
         }
         await page.goto(origin + '/clock')

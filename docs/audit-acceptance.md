@@ -1,6 +1,6 @@
-# Audit candidate acceptance
+# Audit integration acceptance
 
-Temporary dependency pin c5a9f1a0e0240c6fc1cadb213245278f2ee6f247; never merge this branch with a candidate pin. Resolve and commit the genuine pnpm lockfile before frozen install. Audit must first be independently accepted and squash-merged. Then replace the candidate pin with its accepted master SHA, regenerate lockfile and rerun affected checks.
+Accepted Audit master pin: 97334f8946d96a15a15b29e2c8cbc353c209a68a (squash-merged PR #1). Its tree is identical to the independently accepted candidate. Verify the regenerated lockfile and rerun affected application integration checks before final acceptance.
 
 Docker Desktop: provision owner audit with Infrastructure new-desktop-database-owner.ps1; use separate migration/runtime connections, run db:migrate:audit. Qualified UTC publisher required for application fixture intake. No real IAM, external custody, legal policy or witness is configured. Synthetic local host controls permit scoped read, review, hold, checkpoint, export and attestation; release/disposal/governance/external operations remain denied until an approved real policy is supplied. The test-only fixture endpoint requires the explicit local test token and derives actor/tenant/source server-side. It is not a production producer or outbox.
 

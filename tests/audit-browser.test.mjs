@@ -13,6 +13,8 @@ test('Audit workspace through Monitoring, real evidence, modes and responsive re
    const page=await context.newPage();await page.goto(origin+'/admin')
    await page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="alice"]')).click()
    await page.getByRole('button',{name:'Monitoring',exact:true}).click()
+   assert.equal(await page.getByRole('button',{name:'Audit Planned',exact:true}).count(),0)
+   assert.equal(await page.getByRole('link',{name:'Audit',exact:true}).count(),1)
    await page.getByRole('link',{name:'Audit',exact:true}).click();await page.waitForURL('**/audit')
    const panel=page.locator('.audit-panel');await panel.getByRole('heading',{name:'Audit',exact:true}).waitFor()
    await panel.getByText('Observed',{exact:true}).waitFor()

@@ -1,0 +1,35 @@
+name: Development Tools preflight
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Resolve and verify frozen install
+        run: |
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --lockfile-only --no-frozen-lockfile
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --frozen-lockfile
+      - name: Transfer exact generated lockfile
+        run: |
+          sha256sum pnpm-lock.yaml
+          base64 -w 1000 pnpm-lock.yaml | sed 's/^/LOCKFILE_DATA /'
+      - name: Verify consumer CLI and existing toolchain
+        run: |
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm toolchain:verify
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm report:architecture
+      - name: Verify existing consumer behaviour
+        run: |
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm typecheck
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm build
+          npm exec --yes --package=corepack@0.36.0 -- corepack pnpm test:error-normalisation

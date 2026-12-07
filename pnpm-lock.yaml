@@ -232,6 +232,9 @@ importers:
         specifier: ^4.6.5
         version: 4.6.7
     devDependencies:
+      '@nuxt-layers-test/development-tools':
+        specifier: github:nuxt-layers-test/development-tools#master
+        version: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/0981d7f047f0f2bd542046752bd1f6badfc54208c7ee4ac1b7350dfd790118f7
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -750,6 +753,12 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/0981d7f047f0f2bd542046752bd1f6badfc54208c7ee4ac1b7350dfd790118f7':
+    resolution: {gitHosted: true, integrity: sha512-2+Hv7VJsjwMiweqFo6ekHrTb7Db/75yY0mf/vG/Xj8ysRf0Uast+v12x37UkwVZ9ODQumLaWIy2+DQKJR2j3Mw==, tarball: https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/0981d7f047f0f2bd542046752bd1f6badfc54208c7ee4ac1b7350dfd790118f7}
+    version: 0.1.0
+    engines: {node: '>=22', pnpm: 12.25.1}
+    hasBin: true
 
   '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/97334f8946d96a15a15b29e2c8cbc353c209a68a':
     resolution: {gitHosted: true, integrity: sha512-Ee3IWTmM1WiYPvlsuk/Oqt/6ypVpQ9PaNVW2jk1SJ2GU9Cv4pZH31sVES9Rdb2GCCSLYOqAhqPKCOLX1nH8YPQ==, tarball: https://codeload.github.com/nuxt-layers/audit/tar.gz/97334f8946d96a15a15b29e2c8cbc353c209a68a}
@@ -3203,8 +3212,8 @@ packages:
     resolution: {integrity: sha512-8YxzXvpSvNitephSjF3hUd6xaNJJx8IPXFldxorGn38OqGkRzzSjtzoa2R5BD54jZrZ7kIb3df+oeOzWXEQ+bw==}
     engines: {node: '>=20.0.0'}
 
-  seroval@1.8.5:
-    resolution: {integrity: sha512-irQd4C+TzC1r9C1I7+O8mPwCW3FJPDqqRBCz/XamXfDu4M2cheeonpVjZeOD9T0hi7WeQez6J3g0TB1eo5SJjA==}
+  seroval@1.8.6:
+    resolution: {integrity: sha512-3Eo3cKHwpFN79pdFGzs3mCTJqfxfFRsqEQfv0iSywXP1++re8LCJqMdlmg5NYLQudyRhQwnPCx8guSRCQUci7g==}
     engines: {node: '>=20'}
 
   serve-placeholder@2.0.2:
@@ -4372,6 +4381,8 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
+  '@nuxt-layers-test/development-tools@https://codeload.github.com/nuxt-layers-test/development-tools/tar.gz/0981d7f047f0f2bd542046752bd1f6badfc54208c7ee4ac1b7350dfd790118f7': {}
+
   '@nuxt-layers/audit@https://codeload.github.com/nuxt-layers/audit/tar.gz/97334f8946d96a15a15b29e2c8cbc353c209a68a': {}
 
   '@nuxt-layers/clock@https://codeload.github.com/nuxt-layers/clock/tar.gz/23450c1cf7c65d820b3eb0b75a9fabd6e084da9e(26577691c4a55d014b43803cd34d2e6d)':
@@ -4716,7 +4727,7 @@ snapshots:
       pkg-types: 2.4.0
       postcss: 8.5.34
       rolldown-string: 0.3.1(rolldown@1.3.4)
-      seroval: 1.8.5
+      seroval: 1.8.6
       std-env: 4.3.0
       tinyglobby: 0.2.17
       ufo: 1.6.4
@@ -7068,7 +7079,7 @@ snapshots:
 
   serialize-javascript@7.1.5: {}
 
-  seroval@1.8.5: {}
+  seroval@1.8.6: {}
 
   serve-placeholder@2.0.2:
     dependencies:

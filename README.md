@@ -139,7 +139,7 @@ For failure acceptance, have the Infrastructure operator stop the publisher usin
 
 ## Architecture conformance
 
-`pnpm check:architecture` runs the structural layout check and a reporting-only measurement of selected current host integration lines. Known debt and incomplete attribution are not accepted exceptions. Run `pnpm check:architecture:strict` for a non-zero result on over-budget or incomplete groups; the current baseline is deliberately not certified.
+`pnpm report:architecture` runs the structural layout check and a reporting-only measurement of selected current host integration lines. Known debt and incomplete attribution are not accepted exceptions. `pnpm check:architecture` is strict: it returns a non-zero result on over-budget or incomplete groups; the current baseline is deliberately not certified. Until the baseline is corrected, CI runs the structural check, verifier tests and an explicitly labelled composition report, not a passing full-conformance gate.
 
 `pnpm test:architecture` tests the verifier itself. The dependency-free checker is copied identically between the two templates; maintain the implementation in `artefact-template` and synchronise the tested copy in this repository when changed. `node scripts/check-architecture.mjs inventory <literal-marker>` lists candidate source references for review; names and counts are not a proof of encapsulation. Review all capability-specific integration including wrappers and runtime setup, document justified exclusions and mark a selection complete only after review. A `src/` tree in a Nuxt-contributing repository requires architectural justification; the structural check reports review required, not an automatic exception. A standalone library may retain `src/`.
 

@@ -28,3 +28,10 @@ test('browser cannot forge producer, tenant or credentials',async()=>{
  assert.equal((await call('alice','query',{source,purpose:'acceptance',tenantId:'forged'})).body.status,'rejected')
  assert.equal((await call('alice','health',{source},{'x-configuration-test-token':'0'.repeat(64)})).http,401)
 })
+
+test('Audit refuses purposes and streams outside the host policy',async()=>{
+ for(const actor of ['admin','alice','reader','outsider']){
+  assert.equal((await call(actor,'query',{source,purpose:'unapproved-purpose'})).body.code,'AUDIT_DENIED')
+  assert.equal((await call(actor,'health',{source:'unapproved-stream'})).body.code,'AUDIT_DENIED')
+ }
+})

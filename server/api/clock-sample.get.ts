@@ -13,15 +13,14 @@ export default defineEventHandler(async event => {
     : subject.identityId === actors.outsider
       ? { subject, tenantId: tenantB, groupId: groupB }
       : { subject, tenantId: tenantA, groupId: groupA }
-  try {
-    const answer = await readConfigurationForViewer(target)
-    if (answer && Object.keys(answer.values).some(key => key.startsWith('clock.'))) {
-      return readClockDiagnosticSample({ preferences: preferences(answer.values) })
-    }
-  } catch (error) {
+  const answer = await readConfigurationForViewer(target).catch(async error => {
     await loggedHostHttpError(event, 'clock.configuration.unavailable', error)
-    // Ordinary time remains available without Configuration; never substitute
-    // another viewer's protected preferences.
+    // Ordinary time remains available without Configuration; never substitute another viewer's preferences.
+    return null
+  })
+  if (answer && Object.keys(answer.values).some(key => key.startsWith('clock.'))) {
+    try { return readClockDiagnosticSample({ preferences: preferences(answer.values) }) }
+    catch (error) { throw await loggedHostHttpError(event, 'clock.sample.unavailable', error) }
   }
   // Explicitly labelled clock-defaults, never a fallback for required UTC.
   try { return readClockDiagnosticSample() }

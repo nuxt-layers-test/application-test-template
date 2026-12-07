@@ -1,5 +1,4 @@
-import { provideLogging, closeLogging } from '@nuxt-layers/logging/nuxt/server'
-import { createPostgresDiagnosticStore } from '@nuxt-layers/logging/postgres'
+import { providePostgresLogging, closeLogging } from '@nuxt-layers/logging/nuxt/server'
 import { loggingPool } from '../utils/logging-database'
 import { loggingCaller, loggingProducer, loggingDecision } from '../utils/host-logging'
 import { loggingClock } from '../utils/logging-clock'
@@ -11,16 +10,8 @@ export default defineNitroPlugin(async app => {
   const pool = loggingPool()
   pool.on('error', () => console.error('Logging database connection lost'))
   try {
-    const store = await createPostgresDiagnosticStore(pool)
-    const service = provideLogging(app, {
-      diagnosticStore: store, resolveCaller: loggingCaller, resolveProducer: loggingProducer,
+    const service = await providePostgresLogging(app, pool, { resolveCaller: loggingCaller, resolveProducer: loggingProducer,
       decide: loggingDecision, now: loggingClock,
-      // Local destination acknowledges only read-back of the already committed diagnostic.
-      // No extra copy, external sink or independent evidence custody is claimed.
-      localSink: { async write(record) {
-        const persisted = await store.retentionRecord({ tenantId: record.tenantId, source: record.source, id: record.id })
-        return persisted?.id === record.id ? 'delivered' : 'refused'
-      } },
       rules: hostErrorCatalogue.definitions.map(definition => ({ source: loggingSource, code: definition.code, attributes: [], purpose: 'technical-diagnostics' })),
       policyRevision: 'application-test-logging-v1', retentionMs: 86400000, capacity: 10000, // Same bounded shared development store as logging-test.
       // No simulated legal, Privacy, Audit, policy-change or recovery authority.

@@ -129,9 +129,6 @@
           "path": "server/utils/logging-database.ts"
         },
         {
-          "path": "server/middleware/logging-boundary.ts"
-        },
-        {
           "path": "app/middleware/logging-presentation.ts"
         },
         {
@@ -162,6 +159,17 @@
         {
           "path": "nuxt.config.ts",
           "match": "routeRules:"
+        },
+        {
+          "path": "app/composables/useI18n.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"db:migrate:logging\":"
+        },
+        {
+          "path": "app/components/TestAccountMenu.vue",
+          "match": "to=\"/logging\""
         }
       ]
     },

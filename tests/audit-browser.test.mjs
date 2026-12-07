@@ -1,3 +1,4 @@
+import { assertNoPageOverflow, assertNoElementOverflow } from '@nuxt-layers-test/development-tools/browser'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {chromium} from 'playwright'
@@ -31,10 +32,10 @@ test('Audit workspace through Monitoring, real evidence, modes and responsive re
    const table=panel.getByRole('table',{name:'Evidence'});await table.getByRole('cell',{name:'acceptance.fixture',exact:true}).first().waitFor()
    for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){
     await page.setViewportSize({width,height})
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'page reflows')
+    await assertNoPageOverflow(page, 1)
     for(const button of await panel.getByRole('navigation',{name:'Audit'}).getByRole('button').all()){const b=await button.boundingBox();assert.ok(b&&b.height>=44&&b.width>=44)}
    }
-   await panel.evaluate(el=>{el.style.maxWidth='390px'});assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'workspace reflows');await panel.evaluate(el=>{el.style.maxWidth=''})
+   await panel.evaluate(el=>{el.style.maxWidth='390px'});await assertNoElementOverflow(panel, 1);await panel.evaluate(el=>{el.style.maxWidth=''})
    await panel.getByRole('button',{name:'Integrity and coverage',exact:true}).click()
    await panel.getByRole('button',{name:'Verify evidence',exact:true}).click();await panel.getByText('Verified',{exact:true}).waitFor()
   }finally{await context.close()}

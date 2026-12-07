@@ -1,3 +1,4 @@
+import { assertNoDisclosure, assertNoStore } from '@nuxt-layers-test/development-tools/http'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
@@ -31,7 +32,7 @@ test('real session rejection returns only the approved public projection', async
     body: JSON.stringify({ actor: marker }),
   })
   const body = await failure(response, 400, hostProjection('session.invalid-identity', 'invalid', 'no'))
-  assert.equal(JSON.stringify(body.data).includes(marker), false)
+  assertNoDisclosure(JSON.stringify(body.data), [marker])
   await failure(await request('/api/local-test-session', {
     method: 'POST', headers: { Origin: 'http://example.invalid', 'Content-Type': 'application/json' },
     body: '{"actor":"alice"}',
@@ -48,7 +49,7 @@ test('UTC authorization remains unchanged and unavailable readings fail closed',
   const expected = process.env.APPLICATION_TEST_EXPECT_UTC
   assert.ok(['qualified', 'unavailable'].includes(expected), 'Set APPLICATION_TEST_EXPECT_UTC explicitly')
   const response = await request('/api/utc-now', { headers: credentials('admin') })
-  assert.match(response.headers.get('cache-control') ?? '', /no-store/)
+  assertNoStore(response.headers)
   if (expected === 'qualified') {
     assert.equal(response.status, 200)
     assert.equal((await response.json()).assurance, 'desktop-policy-qualified')

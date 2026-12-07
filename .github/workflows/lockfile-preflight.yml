@@ -30,7 +30,7 @@ jobs:
         run: |
           node -e 'const v=require("./toolchain.json").corepack; if(!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(v)) process.exit(1); console.log("COREPACK_VERSION="+v)' >> "$GITHUB_ENV"
       - name: Verify exact provider ref
-        run: test "$(git ls-remote --exit-code https://github.com/nuxt-layers-test/development-tools.git refs/heads/change/central-catalogue-and-test-helpers | cut -f1)" = '56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5'
+        run: test "$(git ls-remote --exit-code https://github.com/nuxt-layers-test/development-tools.git refs/heads/master | cut -f1)" = 'f3ed5a75f0a65b1fb752e3a69c5e8e8c665a9d3f9f65f749da26242753a8632a'
       - name: Resolve with unchanged supply-chain policy
         shell: bash
         run: |
@@ -46,6 +46,8 @@ jobs:
         run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --frozen-lockfile
       - name: Verify canonical toolchain
         run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm toolchain:verify
+      - name: Verify accepted catalogue and installed versions
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm exec development-tools toolchain sync --check --installed
       - name: Typecheck
         run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm typecheck
       - name: Build

@@ -22,7 +22,7 @@ jobs:
       - run: node --test tests/architecture-checks.test.mjs
       - run: node scripts/check-architecture.mjs layout
       - name: Report composition debt (not conformance acceptance)
-        run: node scripts/check-architecture.mjs composition scripts/architecture-composition.json --report
+        run: node scripts/check-architecture.mjs composition scripts/architecture-composition.json --report --table
   quality:
     if: ${{ always() }}
     needs: [host]

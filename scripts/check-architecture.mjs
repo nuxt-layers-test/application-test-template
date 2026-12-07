@@ -49,9 +49,38 @@ export function measure(entries, read) {
   if (!total) throw Error('No nonblank composition lines selected')
   return {total, files}
 }
+const compositionCeiling = 50
 export function classifyComposition(total, complete) {
-  if (total > 50) return 'over-ceiling-selected-lines'
+  if (total > compositionCeiling) return 'over-ceiling-selected-lines'
   return complete === true ? 'within-ceiling-declared-selection' : 'incomplete-selection'
+}
+function formatTable(headers, rows, rightAligned = []) {
+  const strings = [headers, ...rows].map(row => row.map(String))
+  const widths = headers.map((_, i) => Math.max(...strings.map(row => row[i].length)))
+  const format = row => row.map((cell, i) => rightAligned.includes(i) ? cell.padStart(widths[i]) : cell.padEnd(widths[i])).join(' | ').trimEnd()
+  return [format(strings[0]), widths.map(width => '-'.repeat(width)).join('-|-'), ...strings.slice(1).map(format)].join('\n')
+}
+export function formatCompositionSummary(groups) {
+  const above = groups.filter(group => group.total > compositionCeiling).length
+  const at = groups.filter(group => group.total === compositionCeiling).length
+  const below = groups.length - above - at
+  const incomplete = groups.filter(group => !group.complete).length
+  const failed = groups.some(group => group.status !== 'within-ceiling-declared-selection')
+  return [
+    'Application host integration (selected nonblank source lines)',
+    formatTable(['ARTEFACT-NAME', 'SCORE-VALUE', 'TARGET-VALUE'], groups.map(group => [group.name, group.total, compositionCeiling]), [1, 2]),
+    '',
+    formatTable(['Summary', 'Count'], [
+      ['Artefacts assessed', groups.length],
+      ['Above ceiling', above],
+      ['At ceiling', at],
+      ['Below ceiling', below],
+      ['Incomplete selections', incomplete],
+    ], [1]),
+    '',
+    'Declared composition conformance: ' + (failed ? 'NOT ESTABLISHED' : 'WITHIN CEILING'),
+    'Selected counts are not proof of complete attribution or operational conformance.',
+  ].join('\n')
 }
 export function dependencyOnly(before, after) {
   const keys = ['dependencies', 'devDependencies', 'optionalDependencies']
@@ -81,10 +110,11 @@ export function main(args, cwd = process.cwd()) {
   const root = realpathSync(git(cwd, 'rev-parse', '--show-toplevel').trim())
   const files = tracked(root)
   const read = path => readFileSync(inside(root, path, files), 'utf8')
-  let result, fail = false
+  let result, fail = false, table = false
   if (mode === 'layout' && !rest.length) {
     result = layout([...files]); fail = result.status === 'review-required'
-  } else if (mode === 'composition' && (rest.length === 1 || rest.length === 2 && rest[1] === '--report')) {
+  } else if (mode === 'composition' && rest.length >= 1 && rest.length <= 3 && rest.slice(1).every(flag => ['--report', '--table'].includes(flag)) && new Set(rest.slice(1)).size === rest.length - 1) {
+    table = rest.includes('--table')
     const manifest = JSON.parse(read(rest[0]))
     if (!Array.isArray(manifest.groups) || !manifest.groups.length) throw Error('No composition groups')
     const names = new Set()
@@ -96,7 +126,7 @@ export function main(args, cwd = process.cwd()) {
       return {name: group.name, complete: group.complete, status, ...evidence}
     })
     // A reporting run is deliberately not a conformance gate.
-    if (rest[1] === '--report') fail = false
+    if (rest.includes('--report')) fail = false
   } else if (mode === 'upgrade' && rest.length === 2) {
     result = upgrade(root, ...rest); fail = result.status !== 'pass-source-diff-only'
   } else if (mode === 'inventory' && rest.length === 1 && rest[0].trim()) {
@@ -108,8 +138,8 @@ export function main(args, cwd = process.cwd()) {
         return matches.length ? [{path, matches, nonblank: lines.filter(l => l.trim()).length}] : []
       })
     // Literal matches are discovery hints, not coverage or attribution proof.
-  } else throw Error('Usage: check-architecture.mjs layout | composition <tracked JSON> [--report] | inventory <literal marker> | upgrade <baseline> <candidate>')
-  console.log(JSON.stringify({mode, result}, null, 2))
+  } else throw Error('Usage: check-architecture.mjs layout | composition <tracked JSON> [--report] [--table] | inventory <literal marker> | upgrade <baseline> <candidate>')
+  console.log(table ? formatCompositionSummary(result) : JSON.stringify({mode, result}, null, 2))
   return fail ? 1 : 0
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -22,26 +22,20 @@ Consumers synchronise applicable values from an accepted revision of this file; 
 
 ## Toolchain synchronisation
 
-The accepted `nuxt-layers-test/application-test-template` master is the canonical shared development baseline. `scripts/sync-toolchain.mjs` is a dependency-free Node CLI; its copy in artefact-template makes the same mechanism available to newly derived layers. Refresh the script from the canonical repository when its implementation changes.
+[ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md) retains accepted application-test-template master as the version authority. The shared [Development Tools contract](https://github.com/nuxt-layers-test/development-tools/blob/master/CONTRACT.md) owns the CLI implementation.
 
-Run from a consumer containing the script:
-
-```powershell
-node scripts/sync-toolchain.mjs --check
-node scripts/sync-toolchain.mjs --apply
-```
-
-Or run the canonical script against an existing local repository without copying it:
+From a consuming repository with the development dependency installed:
 
 ```powershell
-node D:/my_projects/web_apps/nuxt_layers_test/application_test_template/scripts/sync-toolchain.mjs --root D:/my_projects/web_apps/nuxt_layers/configuration --check
+pnpm toolchain:drift
+pnpm toolchain:sync
+pnpm install --no-frozen-lockfile
+pnpm toolchain:verify
 ```
 
-The default check is read-only and returns a non-zero exit code on drift or failed retrieval. It resolves accepted master with Git, retrieves only the baseline JSON at that exact commit, and validates stable versions. A later commit with unchanged applicable versions does not itself cause drift. The opt-in `--apply` changes only applicable declarations in package.json, .node-version and the local toolchain record (toolchain.json, or an existing toolchain-baseline.json). It neither installs packages nor changes lockfiles, peers, layer/library runtime engine ranges, capability-specific dependencies, CI, Git branches or infrastructure.
+The canonical application-test-template itself is maintained directly, not synchronised from itself. Its `toolchain:verify` checks its local canonical declaration and actual installed graph. For derived repositories use the drift/sync commands; to check another checkout without installing there, run `pnpm exec development-tools toolchain sync --check --root <consumer-path>` from this installed template. The legacy `scripts/sync-toolchain.mjs` path forwards to the installed CLI for existing external scripts. No duplicated verification implementation remains.
 
-Profiles are inferred from Nuxt framework ownership (nuxt-host, nuxt-layer-development, typescript); an optional --profile must agree with the manifest. Hosts own shared framework runtime dependencies; layers install the framework as development dependencies; framework-independent packages acquire no Nuxt dependencies. Optional tools are synchronised only where already declared, including the @playwright/test alias. Framework-managed Nitro and Vite remain Nuxt-resolved, not overridden.
-
-After applying, review git diff, activate the declared Node/Corepack/pnpm, generate the actual lockfile with pnpm install --no-frozen-lockfile, run the repository's normal checks and a frozen install. Run `--check --installed` for current canonical declaration and installed-version verification, or the existing offline `pnpm toolchain:verify` where present. Check Corepack and pnpm CLI versions separately. Never merge a declaration change without resolving and verifying its lockfile. No auto-upgrade, push or merge is performed.
+Synchronisation checks accepted master at a resolved immutable commit; explicit apply updates applicable declarations and provenance, not lockfiles, runtime engine ranges for libraries, peer compatibility or unrelated dependencies. Review the diff, regenerate the real lockfile, select Node/Corepack/pnpm and verify frozen installation and applicable checks. Offline verification checks the local snapshot, not online canonical freshness. Framework-managed resolutions are validated, not arbitrarily overridden. No auto-upgrade, commit, push or merge.
 
 ## Getting started
 
@@ -139,8 +133,21 @@ For failure acceptance, have the Infrastructure operator stop the publisher usin
 
 ## Architecture conformance
 
-`pnpm report:architecture` runs the structural layout check and a reporting-only measurement of selected current host integration lines. Known debt and incomplete attribution are not accepted exceptions. `pnpm check:architecture` is strict: it returns a non-zero result on over-budget or incomplete groups; the current baseline is deliberately not certified. Until the baseline is corrected, CI runs the structural check, verifier tests and an explicitly labelled composition report, not a passing full-conformance gate.
+This repository consumes the shared development-only package `@nuxt-layers-test/development-tools`. The package owns verifier algorithms and regression tests. This repository retains its own reviewed composition manifest, contract checks and functional acceptance. Do not copy the common implementation or substitute generic verifier tests for actual consumer checks.
 
-`pnpm test:architecture` tests the verifier itself. The dependency-free checker is copied identically between the two templates; maintain the implementation in `artefact-template` and synchronise the tested copy in this repository when changed. `node scripts/check-architecture.mjs inventory <literal-marker>` lists candidate source references for review; names and counts are not a proof of encapsulation. Review all capability-specific integration including wrappers and runtime setup, document justified exclusions and mark a selection complete only after review. A `src/` tree in a Nuxt-contributing repository requires architectural justification; the structural check reports review required, not an automatic exception. A standalone library may retain `src/`.
+```powershell
+pnpm check:architecture
+pnpm report:architecture
+```
 
-`node scripts/check-architecture.mjs upgrade <baseline-commit> <candidate-commit>` checks committed consumer source independence (dependency value changes and a changed lockfile only; a lockfile-only refresh is allowed). Run against an isolated dependency-only consumer commit; keep test additions separately reviewable. Verify actual resolved provider identity, frozen installation, migrations, public compatibility, build, security and functional acceptance separately. None of these structural checks proves operational completeness: exercise actual source-owned operations and protected queries, with real providers where required, under the governing development protocol. Report missing evidence explicitly. Do not treat a successful reporting run as a passing architecture gate.
+Strict verification is expected to fail while the host has incomplete attribution or excessive composition. Quality runs local toolchain verification, existing functional checks and the explicitly labelled composition report, not a passing conformance gate.
+
+Both commands show the score/target table and counts. For detailed per-file JSON and additional checks:
+
+```powershell
+pnpm exec development-tools architecture composition scripts/architecture-composition.json --report
+pnpm exec development-tools architecture inventory <literal-marker>
+pnpm exec development-tools architecture upgrade <baseline-commit> <candidate-commit>
+```
+
+A composition selection is complete only after actual attribution review. Upgrade comparison checks committed consumer source independence, not actual dependency compatibility, migration, runtime acceptance or operational completeness. Keep the applicable real-provider, headless, browser and security tests in their owning repositories. Existing artefacts do not acquire the dependency automatically; adopt it during their corrective work. Standalone libraries without a composition operation can use the layout command without an artificial manifest.

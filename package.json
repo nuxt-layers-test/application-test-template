@@ -52,10 +52,9 @@
     "test:utc": "tsx --test tests/utc-assurance.test.ts",
     "test:clock-integration": "node --env-file=.env.application-test --test tests/clock-integration.test.mjs",
     "dev:session": "node scripts/init-local-session.mjs",
-    "toolchain:verify": "node scripts/verify-toolchain.mjs",
-    "toolchain:drift": "node scripts/sync-toolchain.mjs --check",
-    "toolchain:sync": "node scripts/sync-toolchain.mjs --apply",
-    "test:toolchain-sync": "node --test tests/toolchain-sync.test.mjs",
+    "toolchain:verify": "development-tools toolchain verify",
+    "toolchain:drift": "development-tools toolchain sync --check",
+    "toolchain:sync": "development-tools toolchain sync --apply",
     "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
     "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs",
     "test:temporal-http": "node --test tests/temporal-http.test.mjs",
@@ -73,9 +72,8 @@
     "test:audit-http": "node --env-file=.env.application-test --test tests/audit-http.test.mjs",
     "test:audit-browser": "node --env-file=.env.application-test --test tests/audit-browser.test.mjs",
     "test:audit-postgres": "node --test tests/audit-postgres.test.mjs",
-    "check:architecture": "node scripts/check-architecture.mjs layout && node scripts/check-architecture.mjs composition scripts/architecture-composition.json",
-    "test:architecture": "node --test tests/architecture-checks.test.mjs",
-    "report:architecture": "node scripts/check-architecture.mjs layout && node scripts/check-architecture.mjs composition scripts/architecture-composition.json --report"
+    "check:architecture": "development-tools architecture check",
+    "report:architecture": "development-tools architecture report"
   },
   "dependencies": {
     "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#0decbacb1c8566ab4e1f9d0b784a27bf4c47115e",
@@ -99,6 +97,7 @@
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14",
     "tsx": "4.23.15",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "@nuxt-layers-test/development-tools": "github:nuxt-layers-test/development-tools#master"
   }
 }

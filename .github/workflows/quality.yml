@@ -18,11 +18,9 @@ jobs:
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm typecheck
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm build
       - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm test:error-normalisation
-      - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm test:toolchain-sync
-      - run: node --test tests/architecture-checks.test.mjs
-      - run: node scripts/check-architecture.mjs layout
+      - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm toolchain:verify
       - name: Report composition debt (not conformance acceptance)
-        run: node scripts/check-architecture.mjs composition scripts/architecture-composition.json --report
+        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm report:architecture
   quality:
     if: ${{ always() }}
     needs: [host]

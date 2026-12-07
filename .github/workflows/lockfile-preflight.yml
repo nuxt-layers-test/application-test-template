@@ -26,25 +26,30 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Read bootstrap Corepack version
+        run: |
+          node -e 'const v=require("./toolchain.json").corepack; if(!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(v)) process.exit(1); console.log("COREPACK_VERSION="+v)' >> "$GITHUB_ENV"
+      - name: Verify exact provider ref
+        run: test "$(git ls-remote --exit-code https://github.com/nuxt-layers-test/development-tools.git refs/heads/change/central-catalogue-and-test-helpers | cut -f1)" = '56bda5e5a877d4b8bbd99d4e4d953ae12d309402111c6cc8896a342bb7892de5'
       - name: Resolve with unchanged supply-chain policy
         shell: bash
         run: |
           set -o pipefail
-          if ! npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --lockfile-only --no-frozen-lockfile 2>&1 | tee "${RUNNER_TEMP}/resolution.log"; then
+          if ! npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --lockfile-only --no-frozen-lockfile 2>&1 | tee "${RUNNER_TEMP}/resolution.log"; then
             if ! grep -q ERR_PNPM_EXOTIC_SUBDEP "${RUNNER_TEMP}/resolution.log"; then
               exit 1
             fi
             mv pnpm-lock.yaml "${RUNNER_TEMP}/prior-pnpm-lock.yaml"
-            npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --lockfile-only --no-frozen-lockfile
+            npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --lockfile-only --no-frozen-lockfile
           fi
       - name: Verify frozen installation
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --frozen-lockfile
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm install --frozen-lockfile
       - name: Verify canonical toolchain
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm toolchain:verify
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm toolchain:verify
       - name: Typecheck
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm typecheck
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm typecheck
       - name: Build
-        run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm build
+        run: npm exec --yes --package=corepack@$COREPACK_VERSION -- corepack pnpm build
       - name: Transfer verified lockfile text
         run: |
           sha256sum pnpm-lock.yaml

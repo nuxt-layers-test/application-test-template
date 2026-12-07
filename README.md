@@ -10,19 +10,19 @@ Use GitHub's **Use this template** action to create a separate test application 
 
 Derived test hosts retain the Vite CSS sourcemap compatibility hook in `nuxt.config.ts` while required by the selected Nuxt/Vite baseline. `pnpm dev` initialises any required local synthetic session automatically, retains existing valid session files and discovers provisioned infrastructure consumer records through their standard protected paths. Keep actual `.env` and `.env.*` files local and Git-ignored; never commit credentials or session tokens. Explicit acceptance modes must fail closed if required infrastructure is absent; demonstration modes must not substitute for acceptance.
 
-## Canonical development toolchain
+## Reference application toolchain
 
-Under [ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md), this repository owns the reference shared application toolchain. [toolchain.json](toolchain.json) is the machine-readable selected baseline. It is a development configuration record, not a runtime dependency or a claim of compatibility for every artefact.
+Under [ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md), Development Tools owns the [canonical shared catalogue](https://github.com/nuxt-layers-test/development-tools/blob/master/toolchain-catalogue.json). This repository remains the reference application integration consumer. [toolchain.json](toolchain.json) records applicable selected values and the actual installation must match. It is a development configuration record, not a runtime dependency or a claim of compatibility for every artefact.
 
 The host declares and installs Nuxt, Vue and Vue Router, and owns the Node, pnpm, TypeScript and shared test tooling. Nitro and Vite are resolved by Nuxt rather than forcibly overridden. Artefacts declare peer compatibility for shared framework packages and own their direct capability-specific libraries. Standalone libraries adopt only the applicable development tools.
 
-When advancing the baseline, update toolchain.json, package.json and .node-version together. Generate and commit the actual lockfile using the selected pnpm, then verify using a frozen install and `pnpm toolchain:verify`. The verifier checks active Node and pnpm, direct shared package declarations and installed versions, and Nitro/Vite through Nuxt's own dependency graph. Verify Corepack separately with `corepack --version`. The initial values are selected targets until the local checks pass and the generated lockfile is committed. If upstream resolution differs, investigate compatibility before changing the baseline; do not force framework overrides merely to pass verification.
+When an approved catalogue advances, synchronise toolchain.json, package.json and .node-version together from Development Tools. Generate and commit the actual lockfile using the selected pnpm, then verify using a frozen install and `pnpm toolchain:verify`. The verifier checks active Node and pnpm, direct shared package declarations and installed versions, and Nitro/Vite through Nuxt's own dependency graph. Verify Corepack separately with `corepack --version`. The initial values are selected targets until the local checks pass and the generated lockfile is committed. If upstream resolution differs, investigate compatibility before changing the baseline; do not force framework overrides merely to pass verification.
 
 Consumers synchronise applicable values from an accepted revision of this file; each retains its own lockfile and independent compatibility evidence. TypeScript 6 remains selected while the Vue type-checking stack requires it. No architecture amendment is required for routine compatible version upgrades.
 
 ## Toolchain synchronisation
 
-[ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md) retains accepted application-test-template master as the version authority. The shared [Development Tools contract](https://github.com/nuxt-layers-test/development-tools/blob/master/CONTRACT.md) owns the CLI implementation.
+[ADR-0013](https://github.com/nuxt-layers/architecture/blob/master/docs/decisions/ADR-0013-development-toolchain-baseline.md) assigns accepted Development Tools master as the version authority. The shared [Development Tools contract](https://github.com/nuxt-layers-test/development-tools/blob/master/CONTRACT.md) owns the CLI implementation.
 
 From a consuming repository with the development dependency installed:
 
@@ -33,9 +33,9 @@ pnpm install --no-frozen-lockfile
 pnpm toolchain:verify
 ```
 
-The canonical application-test-template itself is maintained directly, not synchronised from itself. Its `toolchain:verify` checks its local canonical declaration and actual installed graph. For derived repositories use the drift/sync commands; to check another checkout without installing there, run `pnpm exec development-tools toolchain sync --check --root <consumer-path>` from this installed template. The legacy `scripts/sync-toolchain.mjs` path forwards to the installed CLI for existing external scripts. No duplicated verification implementation remains.
+The application-test-template is a consumer of the shared catalogue. `toolchain:verify` checks local declarations and the installed graph against the packaged catalogue; use drift/sync to assess accepted-master freshness; to check another checkout without installing there, run `pnpm exec development-tools toolchain sync --check --root <consumer-path>` from this installed template. The legacy `scripts/sync-toolchain.mjs` path forwards to the installed CLI for existing external scripts. No duplicated verification implementation remains.
 
-Synchronisation checks accepted master at a resolved immutable commit; explicit apply updates applicable declarations and provenance, not lockfiles, runtime engine ranges for libraries, peer compatibility or unrelated dependencies. Review the diff, regenerate the real lockfile, select Node/Corepack/pnpm and verify frozen installation and applicable checks. Offline verification checks the local snapshot, not online canonical freshness. Framework-managed resolutions are validated, not arbitrarily overridden. No auto-upgrade, commit, push or merge.
+Synchronisation checks accepted master at a resolved immutable commit; explicit apply updates applicable declarations and provenance, not lockfiles, runtime engine ranges for libraries, peer compatibility or unrelated dependencies. Review the diff, regenerate the real lockfile, select Node/Corepack/pnpm and verify frozen installation and applicable checks. Offline verification checks the local snapshot and packaged catalogue, not online canonical freshness. Framework-managed resolutions are validated, not arbitrarily overridden. No auto-upgrade, commit, push or merge.
 
 ## Getting started
 
@@ -151,3 +151,7 @@ pnpm exec development-tools architecture upgrade <baseline-commit> <candidate-co
 ```
 
 A composition selection is complete only after actual attribution review. Upgrade comparison checks committed consumer source independence, not actual dependency compatibility, migration, runtime acceptance or operational completeness. Keep the applicable real-provider, headless, browser and security tests in their owning repositories. Existing artefacts do not acquire the dependency automatically; adopt it during their corrective work. Standalone libraries without a composition operation can use the layout command without an artificial manifest.
+
+## Shared acceptance helpers
+
+The host browser tests reuse the Development Tools responsive layout, keyboard and colour-mode checks; Temporal Gateway acceptance uses the common axe runner with the existing explicit approved-script requirement. Error Normalisation uses the shared no-store and disclosure checks. The existing scenario-specific assertions, credentials, permissions, provider lifecycle and manual presentation approval remain host-owned. Browser and HTTP acceptance still require the authorised local development environment. A full dependency graph requires reviewed runtime and extension edges; do not treat the shared graph algorithm as a completed ecosystem assessment.

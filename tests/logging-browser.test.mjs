@@ -1,3 +1,4 @@
+import { assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard } from '@nuxt-layers-test/development-tools/browser'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { chromium } from 'playwright'
@@ -21,9 +22,9 @@ test('signed-in manager reaches the actual Logging GUI via Monitoring and reads 
         const account=page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="alice"]'))
         await account.click()
         const monitoring=page.getByRole('button',{name:'Monitoring',exact:true})
-        await monitoring.focus(); await page.keyboard.press('Enter')
+        await activateByKeyboard(page, monitoring)
         const link=page.getByRole('link',{name:'Logging',exact:true})
-        await link.focus(); await page.keyboard.press('Enter')
+        await activateByKeyboard(page, link)
         await page.waitForURL('**/logging')
         await page.getByRole('heading',{name:'Logging overview'}).waitFor()
         await page.getByText('Query completed; coverage may be limited.',{exact:true}).first().waitFor()
@@ -51,10 +52,10 @@ test('signed-in manager reaches the actual Logging GUI via Monitoring and reads 
             const box=await target.boundingBox()
             assert.ok(box&&box.width>=44&&box.height>=44,'44 CSS px touch target')
           }
-          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'no horizontal page overflow')
+          await assertNoPageOverflow(page, 1)
         }
         await panel.evaluate(el=>{el.style.maxWidth='390px'})
-        assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'narrow host workspace reflows')
+        await assertNoElementOverflow(panel, 1)
         await panel.evaluate(el=>{el.style.maxWidth=''})
         await page.setViewportSize({width,height})
         await panel.getByRole('searchbox',{name:'Correlation identifier'}).fill('presentation-empty-fixture-6dec2026')

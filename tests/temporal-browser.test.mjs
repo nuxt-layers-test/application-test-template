@@ -1,3 +1,4 @@
+import { assertNoPageOverflow, assertNoElementOverflow, assertColourMode, activateByKeyboard, assertAccessible } from '@nuxt-layers-test/development-tools/browser'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chromium } from 'playwright'
@@ -9,12 +10,7 @@ async function checkAccessibility(page){
     assert.notEqual(process.env.APPLICATION_TEST_EXPECT_TEMPORAL,'ready','Real acceptance requires the approved axe script from logging-test')
     return
   }
-  if(!await page.evaluate(()=>typeof globalThis.axe?.run==='function'))await page.addScriptTag({path:axeScript})
-  const violations=await page.evaluate(async()=>{
-    const result=await globalThis.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})
-    return result.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))
-  })
-  assert.deepEqual(violations,[],'No serious or critical WCAG axe findings')
+  await assertAccessible(page, {script: axeScript})
 }
 async function login(context,actor){
   const response=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin},data:{actor}})
@@ -23,7 +19,7 @@ async function login(context,actor){
 async function select(page,name){
   const nav=page.getByRole('navigation',{name:'Temporal operations navigation'})
   const link=nav.getByRole('link',{name,exact:true})
-  await link.focus(); await page.keyboard.press('Enter')
+  await activateByKeyboard(page, link)
   await page.getByRole('heading',{name,level:2,exact:true}).waitFor()
   assert.equal(await link.getAttribute('aria-current'),'page')
   assert.equal(await nav.locator('[aria-current="page"]').count(),1)
@@ -33,7 +29,7 @@ async function geometry(page,targets){
     const box=await target.boundingBox()
     assert.ok(box&&box.width>=44&&box.height>=44,'44 CSS px touch target')
   }
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'no horizontal page overflow')
+  await assertNoPageOverflow(page, 1)
 }
 test('administrator reaches real read-only Temporal workspace via Monitoring in both modes',{timeout:180000},async()=>{
   const browser=await chromium.launch({channel:'msedge'})
@@ -46,7 +42,7 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         await login(context,'admin')
         const page=await context.newPage()
         await page.goto(origin+'/admin')
-        await page.waitForFunction(dark=>document.documentElement.classList.contains('dark')===dark,colour==='dark')
+        await assertColourMode(page, colour)
         if(width<700){
           const toggle=page.getByRole('button',{name:'Open navigation'})
           await toggle.click()
@@ -62,9 +58,9 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         const account=page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="Installation administrator"]'))
         await account.click()
         const monitoring=page.getByRole('button',{name:'Monitoring',exact:true})
-        await monitoring.focus();await page.keyboard.press('Enter')
+        await activateByKeyboard(page, monitoring)
         const link=page.getByRole('link',{name:'Infrastructure · Temporal',exact:true})
-        await link.focus();await page.keyboard.press('Enter')
+        await activateByKeyboard(page, link)
         await page.waitForURL('**'+path)
         const panel=page.locator('.temporal-panel')
         await panel.getByRole('heading',{level:1,name:'Temporal operations'}).waitFor()
@@ -78,7 +74,7 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
         if(process.env.APPLICATION_TEST_EXPECT_TEMPORAL==='ready')assert.equal(await readiness.textContent(),'Ready')
         const refresh=panel.getByRole('button',{name:'Refresh observations'})
         const response=page.waitForResponse(r=>r.url()===origin+'/api/temporal-operations'&&r.request().method()==='GET')
-        await refresh.focus();await page.keyboard.press('Enter')
+        await activateByKeyboard(page, refresh)
         assert.equal((await response).status(),200)
         await readiness.waitFor()
         await select(page,'Workers')
@@ -94,7 +90,7 @@ test('administrator reaches real read-only Temporal workspace via Monitoring in 
           await geometry(page,[...await nav.getByRole('link').all(),search,refresh])
         }
         await panel.evaluate(el=>{el.style.maxWidth='390px'})
-        assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'narrow host workspace reflows')
+        await assertNoElementOverflow(panel, 1)
         await panel.evaluate(el=>{el.style.maxWidth=''})
         await select(page,'Failures and reconciliation')
         await panel.getByText(/Uncertain operation receipts and business reconciliation/).waitFor()

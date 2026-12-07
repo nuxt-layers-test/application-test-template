@@ -1,3 +1,4 @@
+import { assertNoPageOverflow, assertNoElementOverflow, activateByKeyboard } from '@nuxt-layers-test/development-tools/browser'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {chromium} from 'playwright'
@@ -17,7 +18,7 @@ test('operator reaches artefact-owned Message Queue from Monitoring; reader cann
     await page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="'+actor+'"]')).click()
     await page.getByRole('button',{name:'Monitoring',exact:true}).click()
     const link=page.getByRole('link',{name:'Message Queue',exact:true})
-    await link.focus();await page.keyboard.press('Enter')
+    await activateByKeyboard(page, link)
     await page.waitForURL('**/message-queue')
     const panel=page.getByRole('region',{name:'Message Queue operations'})
     await panel.getByRole('heading',{name:'Message Queue',exact:true}).waitFor()
@@ -41,7 +42,7 @@ test('operator reaches artefact-owned Message Queue from Monitoring; reader cann
     assert.match(await panel.getByRole('button',{name:'Refresh',exact:true}).getAttribute('class')??'',/rounded-control/)
     if(actor==='alice'){
      const exportButton=panel.getByRole('button',{name:'Export',exact:true})
-     await exportButton.focus();await page.keyboard.press('Enter')
+     await activateByKeyboard(page, exportButton)
      await panel.getByRole('button',{name:'Cancel export',exact:true}).click()
      assert(await exportButton.evaluate(el=>document.activeElement===el),'export cancel restores focus')
     }
@@ -63,11 +64,11 @@ test('operator reaches artefact-owned Message Queue from Monitoring; reader cann
      const target=await inspect.boundingBox()
      assert(target&&target.width>=44&&target.height>=44,'record inspection touch target')
      assert(await panel.getByRole('region',{name:'Subscription details'}).isVisible(),'record remains expanded')
-     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'no page horizontal overflow')
+     await assertNoPageOverflow(page, 2)
     }
     await page.setViewportSize({width:1440,height:900})
     await panel.evaluate(el=>{el.style.maxWidth='320px'})
-    assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'narrow host workspace reflows')
+    await assertNoElementOverflow(panel, 2)
     const search=panel.getByRole('searchbox')
     assert.match(await search.getAttribute('class')??'',/rounded-control/)
     await search.fill('no-such-record-for-presentation-acceptance')

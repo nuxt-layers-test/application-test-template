@@ -52,7 +52,7 @@
     "test:utc": "tsx --test tests/utc-assurance.test.ts",
     "test:clock-integration": "node --env-file=.env.application-test --test tests/clock-integration.test.mjs",
     "dev:session": "node scripts/init-local-session.mjs",
-    "toolchain:verify": "development-tools toolchain verify",
+    "toolchain:verify": "development-tools toolchain verify --catalogue",
     "toolchain:drift": "development-tools toolchain sync --check",
     "toolchain:sync": "development-tools toolchain sync --apply",
     "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
@@ -98,6 +98,6 @@
     "vue-tsc": "3.3.14",
     "tsx": "4.23.15",
     "playwright": "1.65.2",
-    "@nuxt-layers-test/development-tools": "github:nuxt-layers-test/development-tools#master"
+    "@nuxt-layers-test/development-tools": "github:nuxt-layers-test/development-tools#change/central-catalogue-and-test-helpers"
   }
 }

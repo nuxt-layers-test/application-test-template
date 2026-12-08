@@ -231,11 +231,12 @@ test('workspace navigation separates planned business areas from account facilit
     // The separate Logging browser suite verifies the authenticated navigation journey.
     assert.equal(await panel.getByRole('button', { name: 'Logging Planned', exact: true }).count(), 0)
     assert.equal(await panel.getByRole('link', { name: 'Logging', exact: true }).count(), 0)
-    for (const name of ['Audit', 'Observability']) {
-      const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
-      assert.ok(await item.isVisible())
-      assert.ok(await item.isDisabled())
-    }
+    // Audit is integrated, not planned; guests must not receive its navigation link.
+    assert.equal(await panel.getByRole('button', { name: 'Audit Planned', exact: true }).count(), 0)
+    assert.equal(await panel.getByRole('link', { name: 'Audit', exact: true }).count(), 0)
+    const observability = panel.getByRole('button', { name: 'Observability Planned', exact: true })
+    await observability.waitFor({ state: 'visible' })
+    assert.ok(await observability.isDisabled())
     assert.ok(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible())
     await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
     assert.equal(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible(), false)

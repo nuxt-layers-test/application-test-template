@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { publishNormalisedDiagnostic } from '@nuxt-layers/logging/nuxt/server'
 import { normaliseError, type Catalogue, type Category, type Retry, type Outcome } from '@nuxt-layers/error-normalisation'
 
 type ErrorPolicy = { status: number; message: string; category: Category; retry: Retry; outcome: Outcome }
@@ -51,3 +53,18 @@ export function hostHttpError(code: HostErrorCode, raw?: unknown) {
   return hostErrorProjection(code, raw).error
 }
 
+
+// Source-owned observation: delivery never determines the host operation's outcome.
+type RequestEvent=Parameters<typeof getRequestHeader>[0]
+export async function observeHostDiagnostic(event:RequestEvent|null,code:HostErrorCode,raw?:unknown,app?:object) {
+  try {
+    const {diagnostic}=hostErrorProjection(code,raw,randomUUID())
+    await publishNormalisedDiagnostic(app??useNitroApp(),hostErrorCatalogue.source,event,diagnostic,new Date().toISOString())
+  }catch{ /* no raw output or recursive logging on diagnostic failure */ }
+}
+export function defineHostOperation<T>(handler:(event:RequestEvent)=>T|Promise<T>) {
+  return defineEventHandler(async event=>{
+    try{return await handler(event)}
+    catch(error){const code=hostErrorCode(error);if(code)await observeHostDiagnostic(event,code);throw error}
+  })
+}

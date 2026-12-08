@@ -1,5 +1,5 @@
 import { useRequiredServerClock } from '@nuxt-layers/clock/server'
-import { readDesktopUtc, requiredDesktopUtcProvider } from './desktop-utc'
+import { readDesktopUtc, readDesktopUtcSync, requiredDesktopUtcProvider } from './desktop-utc'
 
 /** Obtain the required Clock reading from exactly the evidence being displayed. */
 export function qualifiedDesktopUtcReading(snapshot: Awaited<ReturnType<typeof readDesktopUtc>>) {
@@ -24,3 +24,9 @@ export const qualifiedClock = Object.freeze({
   },
 })
 
+
+/** Technical diagnostic time never fabricates assurance when qualification is unavailable. */
+export function technicalClock() {
+  const reading=qualifiedDesktopUtcReading(readDesktopUtcSync())
+  return reading?{instant:reading.instant,quality:'verified' as const}:{instant:new Date().toISOString(),quality:'unknown' as const}
+}

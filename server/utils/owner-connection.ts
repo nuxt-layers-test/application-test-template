@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import pg from 'pg'
 
-export function ownerPool(role: 'runtime' | 'migration', owner: 'application_test' = 'application_test') {
-  if (!['runtime', 'migration'].includes(role) || !['application_test'].includes(owner)) throw new Error('Unsupported local database owner or role.')
+export function ownerPool(role: 'runtime' | 'migration', owner: 'application_test' | 'logging' = 'application_test') {
+  if (!['runtime', 'migration'].includes(role) || !['application_test', 'logging'].includes(owner)) throw new Error('Unsupported local database owner or role.')
   const root = process.env.LOCALAPPDATA
   if (!root) throw new Error('Protected Docker Desktop owner configuration required.')
   let c

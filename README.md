@@ -1,5 +1,3 @@
-> Intermediate clean composition baseline: Logging is not installed, registered or exposed. Its database and historical acceptance evidence are preserved; previous Logging-specific README instructions are retained in Git history.
-
 # Application Test Template
 
 > **In short:** a minimal Nuxt application template for independent capability acceptance and presentation testing in the Nuxt Layers ecosystem.
@@ -91,7 +89,7 @@ The Theme Manager sidebar link uses the `/theme-manager-logo.png` public asset o
 
 ## Workspace navigation
 
-Dashboard and planned business areas occupy the primary sidebar. The account popover has five functional disclosures: Personal, Appearance, Monitoring, Settings, and Test and Development. Only one disclosure is expanded at a time. Personal contains planned Profile, Identity and Security (credentials, MFA and recovery), and Accounts (personal financial settings), alongside sign-in/out. Appearance contains theme selection, Theme Manager, and planned UI Components and Page Builder. Monitoring contains Clock verification and planned Logging, Audit and Observability; authorised Configuration management remains under Settings. The deliberate Configuration denial path, environment switching and synthetic actor switching remain under Test and Development. Planned entries are disabled and introduce no simulated IAM, payment or other capability behaviour. The former capability directory and dashboard directory card are removed. Navigation uses consistent lightweight 20px current-colour SVG icons, while existing artefact branding remains intact. This is a local presentation change, not a new IAM contract.
+Dashboard and planned business areas occupy the primary sidebar. The account popover has five functional disclosures: Personal, Appearance, Monitoring, Settings, and Test and Development. Only one disclosure is expanded at a time. Personal contains planned Profile, Identity and Security (credentials, MFA and recovery), and Accounts (personal financial settings), alongside sign-in/out. Appearance contains theme selection, Theme Manager, and planned UI Components and Page Builder. Monitoring contains Clock, Logging and Audit, with Observability planned; authorised Configuration management remains under Settings. The deliberate Configuration denial path, environment switching and synthetic actor switching remain under Test and Development. Planned entries are disabled and introduce no simulated IAM, payment or other capability behaviour. The former capability directory and dashboard directory card are removed. Navigation uses consistent lightweight 20px current-colour SVG icons, while existing artefact branding remains intact. This is a local presentation change, not a new IAM contract.
 
 ## Configuration and Clock integration
 
@@ -157,3 +155,7 @@ A composition selection is complete only after actual attribution review. Upgrad
 ## Shared acceptance helpers
 
 The host browser tests reuse the Development Tools responsive layout, keyboard and colour-mode checks; Temporal Gateway acceptance uses the common axe runner with the existing explicit approved-script requirement. Error Normalisation uses the shared no-store and disclosure checks. The existing scenario-specific assertions, credentials, permissions, provider lifecycle and manual presentation approval remain host-owned. Browser and HTTP acceptance still require the authorised local development environment. A full dependency graph requires reviewed runtime and extension edges; do not treat the shared graph algorithm as a completed ecosystem assessment.
+
+### Logging reconstruction
+
+Reintroduced from the Logging-free, frozen-install/typecheck/build verified baseline 2cf57132d97dc026843bac4554385f24c8ffd215. The host calls the public `composeLogging` once, supplies its existing scoped PostgreSQL, caller and Clock ports, and explicitly registers its own diagnostic catalogue and source authority. Logging owns rule construction, the bound producer registry, schema, API, client and GUI. Source observations remain host-owned; unavailable diagnostics do not change source outcomes. The server-to-server producer API remains disabled. The source publication is limited to genuine host-owned observations, not the private operational diagnostics of other artefacts. Synthetic local identity and scope policy is not production IAM. Existing diagnostic data was not removed. Full composition attribution and current-revision operational acceptance remain required.

@@ -244,6 +244,87 @@
           "match": "routeRules:"
         }
       ]
+    },
+    {
+      "name": "logging",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/plugins/logging.ts"
+        },
+        {
+          "path": "scripts/migrate-logging.mjs"
+        },
+        {
+          "path": "server/utils/owner-connection.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/logging\":"
+        },
+        {
+          "path": "package.json",
+          "match": "\"db:migrate:logging\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "runtimeConfig:"
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/logging"
+        },
+        {
+          "path": "app/components/TestAccountMenu.vue",
+          "match": "to=\"/logging\""
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            60,
+            67
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            28,
+            32
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            57,
+            70
+          ]
+        }
+      ]
     }
   ]
 }

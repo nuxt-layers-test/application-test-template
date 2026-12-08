@@ -311,20 +311,6 @@
           ]
         },
         {
-          "path": "server/utils/host-error-normalisation.ts",
-          "range": [
-            1,
-            2
-          ]
-        },
-        {
-          "path": "server/utils/host-error-normalisation.ts",
-          "range": [
-            57,
-            70
-          ]
-        },
-        {
           "path": "server/plugins/composition.ts",
           "range": [
             1,
@@ -698,6 +684,23 @@
             104,
             109
           ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            57,
+            71
+          ]
+        },
+        {
+          "path": "server/utils/source-diagnostic-output.ts"
         }
       ]
     }

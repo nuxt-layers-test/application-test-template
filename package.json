@@ -55,7 +55,7 @@
     "toolchain:verify": "development-tools toolchain verify --catalogue",
     "toolchain:drift": "development-tools toolchain sync --check",
     "toolchain:sync": "development-tools toolchain sync --apply",
-    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts",
+    "test:error-normalisation": "tsx --test tests/error-normalisation-consumer.test.ts tests/source-diagnostic-output.test.ts",
     "test:error-normalisation-http": "node --env-file=.env.application-test --test tests/error-normalisation-http.test.mjs",
     "test:temporal-http": "node --env-file=.env.application-test --test tests/temporal-http.test.mjs",
     "test:temporal-browser": "node --env-file=.env.application-test --test tests/temporal-browser.test.mjs",
@@ -90,7 +90,7 @@
     "@nuxt-layers/message-queue": "github:nuxt-layers/message-queue#604641eedf6ed9597e655795a9c3e4aeb89b91fa",
     "@nuxt-layers/audit": "github:nuxt-layers/audit#97334f8946d96a15a15b29e2c8cbc353c209a68a",
     "h3": "1.15.11",
-    "@nuxt-layers/logging": "github:nuxt-layers/logging#2b5741348591fbce112c11644ef39aabe97e0c15"
+    "@nuxt-layers/logging": "github:nuxt-layers/logging#340a584649c0881c620799553f7ccb6101bb9b29"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

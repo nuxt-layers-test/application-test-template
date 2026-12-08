@@ -1,3 +1,5 @@
+> Intermediate clean composition baseline: Logging is not installed, registered or exposed. Its database and historical acceptance evidence are preserved; previous Logging-specific README instructions are retained in Git history.
+
 # Application Test Template
 
 > **In short:** a minimal Nuxt application template for independent capability acceptance and presentation testing in the Nuxt Layers ecosystem.

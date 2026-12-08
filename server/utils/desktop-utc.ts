@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -55,15 +54,6 @@ export async function readDesktopUtc() {
     const evidence = parseDesktopUtc(JSON.parse(await readFile(join(process.env.ProgramData, 'NuxtLayers-UTC', 'consumer', 'status.json'), 'utf8')))
     return { status: qualifiesDesktopUtc(evidence, Date.now(), hostname()) ? 'publisher-reports-trusted' as const : 'not-currently-trusted' as const, evidence }
   } catch { return { status: 'unavailable' as const, evidence: null } }
-}
-
-/** The same qualification for synchronous service clock ports. */
-export function readDesktopUtcSync(): Awaited<ReturnType<typeof readDesktopUtc>> {
-  if (process.platform !== 'win32' || !process.env.ProgramData) return { status: 'not-configured', evidence: null }
-  try {
-    const evidence = parseDesktopUtc(JSON.parse(readFileSync(join(process.env.ProgramData, 'NuxtLayers-UTC', 'consumer', 'status.json'), 'utf8')))
-    return { status: qualifiesDesktopUtc(evidence, Date.now(), hostname()) ? 'publisher-reports-trusted' : 'not-currently-trusted', evidence }
-  } catch { return { status: 'unavailable', evidence: null } }
 }
 
 export function requiredDesktopUtcProvider(evidence: Evidence) {

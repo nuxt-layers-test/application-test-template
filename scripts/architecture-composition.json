@@ -126,12 +126,6 @@
           "path": "server/utils/host-logging.ts"
         },
         {
-          "path": "server/utils/logging-clock.ts"
-        },
-        {
-          "path": "shared/logging-scope.ts"
-        },
-        {
           "path": "scripts/migrate-logging.mjs"
         },
         {
@@ -164,13 +158,6 @@
         },
         {
           "path": "server/utils/owner-connection.ts"
-        },
-        {
-          "path": "server/utils/host-error-normalisation.ts",
-          "range": [
-            57,
-            77
-          ]
         },
         {
           "path": "server/plugins/composition.ts",
@@ -541,6 +528,55 @@
           "range": [
             20,
             20
+          ]
+        },
+        {
+          "path": "server/utils/acceptance-fixtures.ts",
+          "range": [
+            11,
+            11
+          ]
+        },
+        {
+          "path": "server/utils/local-test-subject.ts",
+          "range": [
+            103,
+            109
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            60,
+            67
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            27,
+            31
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            56,
+            76
           ]
         }
       ]

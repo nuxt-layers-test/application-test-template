@@ -101,3 +101,22 @@ test('host-owned Message Queue, Audit and Temporal access failures are real sepa
   assert.equal((await operation(item.reader==='admin'?'alice':'admin','records',query(item.target,{id:record.id}))).body.status,'rejected')
  }
 })
+
+
+test('concurrent genuine host rejections produce distinct durable diagnostics',async()=>{
+ const from=new Date(Date.now()-1000).toISOString()
+ const filter=query(tenant.alice,{code:'session.json-required',from})
+ const before=await operation('alice','records',filter)
+ assert.equal(before.body.status,'completed')
+ const known=new Set(before.body.records.map(r=>r.id))
+ const responses=await Promise.all(Array.from({length:8},()=>fetch(origin+'/api/local-test-session',{method:'POST',headers:{...headers('alice'),'Content-Type':'text/plain'},body:'private-concurrent-payload',signal:AbortSignal.timeout(20000)})))
+ assert.ok(responses.every(r=>r.status===415))
+ await Promise.all(responses.map(r=>r.text()))
+ const after=await operation('alice','records',filter)
+ assert.equal(after.body.status,'completed')
+ const added=after.body.records.filter(r=>!known.has(r.id))
+ assert.equal(added.length,8)
+ assert.equal(new Set(added.map(r=>r.correlation)).size,8)
+ assert.ok(added.every(r=>r.tenantId===tenant.alice&&r.source===source))
+ assert.equal(JSON.stringify(added).includes('private-concurrent-payload'),false)
+})

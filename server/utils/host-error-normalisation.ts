@@ -62,9 +62,9 @@ export function provideHostDiagnosticPublisher(app: object, publish: PublishDiag
 }
 
 /** Preserve the source-owned public error independently of diagnostic delivery. */
-export async function reportHostDiagnostic(event: RequestEvent | null, code: HostErrorCode, raw?: unknown, app: object = useNitroApp()) {
+export async function reportHostDiagnostic(event: RequestEvent | null, code: HostErrorCode, raw?: unknown, app?: object) {
   const { error, diagnostic } = hostErrorProjection(code, raw, randomUUID())
-  try { await publishers.get(app)?.(event, diagnostic, new Date().toISOString()) }
+  try { await publishers.get(app ?? useNitroApp())?.(event, diagnostic, new Date().toISOString()) }
   catch { /* never recurse or emit raw exception details */ }
   return error
 }

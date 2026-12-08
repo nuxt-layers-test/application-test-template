@@ -8,6 +8,7 @@ export const actors = { admin: id(9), alice: id(5), bob: id(6), reader: id(7), o
 export const isInstallationAdministrator = (identityId: string) => identityId === actors.admin
 const groups = new Map([[groupA, tenantA], [groupB, tenantB], [installationGroup, installationTenant]])
 const memberGroup = (actor: string) => isInstallationAdministrator(actor) ? installationGroup : actor === actors.outsider ? groupB : [actors.alice, actors.bob, actors.reader].includes(actor) ? groupA : undefined
+export const tenantForIdentity = (identityId: string | null) => identityId ? groups.get(memberGroup(identityId) ?? '') ?? null : null
 const manages = (actor: string, group: string) => group === groupA && [actors.alice, actors.bob].includes(actor) || group === groupB && actor === actors.outsider
 const allowsPermission = (identityId: string, permission: string, groupId: string) => {
   if (permission === 'configuration.platform-settings:manage') return groupId === installationGroup && isInstallationAdministrator(identityId)

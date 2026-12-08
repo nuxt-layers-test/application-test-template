@@ -227,10 +227,8 @@ test('workspace navigation separates planned business areas from account facilit
       assert.ok(await element.evaluate(el => el.classList.contains('bg-fill-base-selected')))
     }
     await panel.getByRole('button', { name: 'Monitoring', exact: true }).click()
-    // Logging is integrated and available only to signed-in test identities.
-    // The separate Logging browser suite verifies the authenticated navigation journey.
     assert.equal(await panel.getByRole('button', { name: 'Logging Planned', exact: true }).count(), 0)
-    assert.equal(await panel.getByRole('link', { name: exact: true }).count(), 0)
+    assert.equal(await panel.getByRole('link', { name: 'Logging', exact: true }).count(), 0)
     // Audit is integrated, not planned; guests must not receive its navigation link.
     assert.equal(await panel.getByRole('button', { name: 'Audit Planned', exact: true }).count(), 0)
     assert.equal(await panel.getByRole('link', { name: 'Audit', exact: true }).count(), 0)

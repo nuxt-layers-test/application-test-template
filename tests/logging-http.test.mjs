@@ -65,3 +65,39 @@ test('actual unauthenticated and forbidden host requests produce separately scop
     assert.equal((await operation('outsider','records',query(item.target,{id:record.id}))).body.status,'rejected')
   }
 })
+
+
+test('layer-owned authenticated context rejects caller-selected scope and returns only authorised sources',async()=>{
+ for(const actor of ['admin','alice','outsider']){
+  const result=await operation(actor,'context',undefined)
+  assert.equal(result.http,200)
+  assert.deepEqual(result.body,{status:'completed',tenantId:tenant[actor],sources:[source]})
+  assert.equal((await operation(actor,'context',{tenantId:tenant.admin})).http,400)
+ }
+ assert.equal((await operation(null,'context',undefined)).http,401)
+ assert.equal((await operation('alice','context',undefined,{'x-configuration-test-token':'0'.repeat(64)})).http,401)
+})
+
+test('host-owned Message Queue, Audit and Temporal access failures are real separately scoped diagnostics',async()=>{
+ const cases=[
+  {actor:null,reader:'admin',target:tenant.admin,code:'message-queue.access.required',path:'/api/message-queue/history',status:401},
+  {actor:'outsider',reader:'outsider',target:tenant.outsider,code:'message-queue.access.denied',path:'/api/message-queue/history',status:403},
+  {actor:null,reader:'admin',target:tenant.admin,code:'audit.access.required',path:'/api/audit-operation',status:401,body:{operation:'health',input:{source}}},
+  {actor:'alice',reader:'alice',target:tenant.alice,code:'session.administrator-required',path:'/api/temporal-operations',status:403},
+ ]
+ for(const item of cases){
+  const filter=query(item.target,{code:item.code})
+  const before=await operation(item.reader,'records',filter)
+  assert.equal(before.body.status,'completed')
+  const known=new Set(before.body.records.map(r=>r.id))
+  const response=await fetch(origin+item.path,{headers:headers(item.actor),...(item.body?{method:'POST',body:JSON.stringify(item.body)}:{})})
+  assert.equal(response.status,item.status)
+  const after=await operation(item.reader,'records',filter)
+  const record=after.body.records.find(r=>!known.has(r.id))
+  assert.ok(record,'Real denied request must produce a new diagnostic: '+item.path)
+  assert.equal(record.source,source);assert.equal(record.tenantId,item.target)
+  assert.deepEqual(record.attributes,{})
+  assert.match(record.correlation,/^[0-9a-f-]{36}$/)
+  assert.equal((await operation(item.reader==='admin'?'alice':'admin','records',query(item.target,{id:record.id}))).body.status,'rejected')
+ }
+})

@@ -167,6 +167,38 @@
         },
         {
           "path": "server/utils/host-error-normalisation.ts"
+        },
+        {
+          "path": "server/plugins/composition.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
         }
       ]
     },

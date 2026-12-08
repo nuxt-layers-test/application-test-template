@@ -1,4 +1,4 @@
-import { loggedHostHttpError, reportHostFailure } from '../utils/host-logging'
+import { reportHostDiagnostic, reportHostFailure } from '../utils/host-error-normalisation'
 import { join } from 'node:path'
 import { desktopProvider } from '@nuxt-layers/temporal-gateway/temporal/client'
 import { observeTemporalOperations } from '@nuxt-layers/temporal-gateway/nuxt/server'
@@ -20,7 +20,7 @@ export default defineEventHandler(async event => {
       owner, role: 'Reader', timeoutMs: 5000, clock: qualifiedClock,
       directory: join(local, 'NuxtLayers/development/temporal-security/consumers', owner + '-reader'),
     }) : null,
-  }).catch(async error => { await loggedHostHttpError(event,'temporal.provider.unavailable'); throw error })
-  if(result.state !== 'ready') await loggedHostHttpError(event,'temporal.provider.unavailable')
+  }).catch(async error => { await reportHostDiagnostic(event,'temporal.provider.unavailable'); throw error })
+  if(result.state !== 'ready') await reportHostDiagnostic(event,'temporal.provider.unavailable')
   return result
 })

@@ -1,4 +1,4 @@
-import { loggedHostHttpError } from '../../utils/host-logging'
+import { reportHostDiagnostic } from '../../utils/host-error-normalisation'
 import {createHash} from 'node:crypto'
 import {requireMqSubject,mqJson,withMq,effectiveMqConfiguration,observeMqOutcome} from '../../utils/message-queue-http'
 import {mqPolicyRevision} from '../../utils/message-queue-runtime'
@@ -9,7 +9,7 @@ export default defineEventHandler(async event=>{
  try{
   let reason='configuration-snapshot-unavailable'
   const snapshot=await effectiveMqConfiguration(subject.tenantId,value=>{reason=value})
-  if(!snapshot){await loggedHostHttpError(event,'message-queue.configuration.unavailable');return {state:'unavailable',stage,reason}}
+  if(!snapshot){await reportHostDiagnostic(event,'message-queue.configuration.unavailable');return {state:'unavailable',stage,reason}}
   stage='provider-administration'
   return await observeMqOutcome(event,await withMq(subject,async q=>{
    const current=await q.queryHistory(subject,subject.tenantId,'administration')
@@ -22,5 +22,5 @@ export default defineEventHandler(async event=>{
    const receipt=await q.control(subject,{action:'configuration-apply',tenantId:subject.tenantId,actorId:subject.actorId,policyRevision:mqPolicyRevision,requestId,targetId:'configuration',reason:'Apply verified effective local Configuration snapshot',expectedRevision:revision,configurationRevision:snapshot.reference,settings:snapshot.settings})
    return {...receipt,reference:snapshot.reference,stage}
   }))
- }catch{await loggedHostHttpError(event,stage==='configuration-read'?'message-queue.configuration.unavailable':'message-queue.provider.unavailable');return {state:'unknown',stage}}
+ }catch{await reportHostDiagnostic(event,stage==='configuration-read'?'message-queue.configuration.unavailable':'message-queue.provider.unavailable');return {state:'unknown',stage}}
 })

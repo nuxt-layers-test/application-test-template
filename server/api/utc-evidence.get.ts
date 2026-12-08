@@ -1,4 +1,4 @@
-import { loggedHostHttpError, reportHostFailure } from '../utils/host-logging'
+import { reportHostDiagnostic, reportHostFailure } from '../utils/host-error-normalisation'
 import { readDesktopUtc } from '../utils/desktop-utc'
 import { qualifiedDesktopUtcReading } from '../utils/desktop-utc-reading'
 import { requireLocalInstallationAdministrator } from '../utils/local-test-subject'
@@ -10,7 +10,7 @@ export default defineEventHandler(async event => {
   const snapshot = await readDesktopUtc()
   const { status, evidence } = snapshot
   const reading = qualifiedDesktopUtcReading(snapshot)
-  if (!reading) await loggedHostHttpError(event, 'utc.assurance.unavailable')
+  if (!reading) await reportHostDiagnostic(event, 'utc.assurance.unavailable')
   const checkedAt = new Date().toISOString()
   if (!evidence) return { status, evidence: null, reading: null, checkedAt }
   const { state, reason, appliedPolicyRevision, appliedSource, nativeAuthentication, witnessSource, witnessAuthentication, offsetMilliseconds, containerOffsetMilliseconds, uncertaintyMilliseconds, observedAt, validUntil } = evidence

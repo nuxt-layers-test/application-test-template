@@ -1,4 +1,4 @@
-import { reportHostFailure } from '../utils/host-logging'
+import { reportHostFailure } from '../utils/host-error-normalisation'
 import { endLocalTestSession } from '../utils/local-test-subject'
 
 export default defineEventHandler(async event => {

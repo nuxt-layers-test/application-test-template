@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { normaliseError, type Catalogue, type Category, type Retry, type Outcome } from '@nuxt-layers/error-normalisation'
 
 type ErrorPolicy = { status: number; message: string; category: Category; retry: Retry; outcome: Outcome }
@@ -49,4 +50,27 @@ export function hostErrorProjection(code: HostErrorCode, raw?: unknown, correlat
 
 export function hostHttpError(code: HostErrorCode, raw?: unknown) {
   return hostErrorProjection(code, raw).error
+}
+
+// Source-owned publication is a structural port: this module knows no Logging implementation.
+type RequestEvent = Parameters<typeof getRequestHeader>[0]
+type PublishDiagnostic = (context: RequestEvent | null, projection: unknown, occurrenceTime: string) => Promise<unknown>
+const publishers = new WeakMap<object, PublishDiagnostic>()
+export function provideHostDiagnosticPublisher(app: object, publish: PublishDiagnostic) {
+  if (publishers.has(app)) throw new Error('Host diagnostic publisher already composed')
+  publishers.set(app, publish)
+}
+
+/** Preserve the source-owned public error independently of diagnostic delivery. */
+export async function reportHostDiagnostic(event: RequestEvent | null, code: HostErrorCode, raw?: unknown, app: object = useNitroApp()) {
+  const { error, diagnostic } = hostErrorProjection(code, raw, randomUUID())
+  try { await publishers.get(app)?.(event, diagnostic, new Date().toISOString()) }
+  catch { /* never recurse or emit raw exception details */ }
+  return error
+}
+
+export async function reportHostFailure(event: RequestEvent, error: unknown) {
+  const code = hostErrorCode(error)
+  if (code) await reportHostDiagnostic(event, code)
+  return error
 }

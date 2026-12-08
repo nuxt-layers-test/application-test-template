@@ -166,39 +166,382 @@
           "path": "server/utils/owner-connection.ts"
         },
         {
-          "path": "server/utils/host-error-normalisation.ts"
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            57,
+            77
+          ]
         },
         {
           "path": "server/plugins/composition.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/plugins/composition.ts",
+          "range": [
+            13,
+            13
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            9,
+            9
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            13,
+            13
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            15,
+            15
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.delete.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.delete.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            9,
+            9
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            17,
+            17
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            23,
+            23
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            27,
+            27
+          ]
+        },
+        {
+          "path": "server/api/utc-now.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/utc-now.get.ts",
+          "range": [
+            9,
+            9
+          ]
+        },
+        {
+          "path": "server/api/utc-now.get.ts",
+          "range": [
+            11,
+            11
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            9,
+            9
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            13,
+            13
+          ]
         },
         {
           "path": "server/utils/message-queue-http.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            11,
+            11
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            13,
+            13
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            15,
+            15
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            49,
+            49
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            51,
+            51
+          ]
         },
         {
           "path": "server/api/message-queue/configuration.post.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            12,
+            12
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            14,
+            14
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            25,
+            25
+          ]
         },
         {
           "path": "server/api/message-queue/control.post.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            10,
+            10
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            11,
+            11
+          ]
         },
         {
           "path": "server/api/message-queue/history.get.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            9,
+            9
+          ]
         },
         {
           "path": "server/api/message-queue/export.post.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            8,
+            8
+          ]
         },
         {
           "path": "server/api/temporal-operations.get.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            15,
+            15
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            23,
+            23
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            24,
+            24
+          ]
         },
         {
           "path": "server/api/audit-operation.post.ts",
-          "match": "loggedHostHttpError|reportHostFailure|observeMqOutcome"
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            18,
+            18
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            20,
+            20
+          ]
         }
       ]
     },

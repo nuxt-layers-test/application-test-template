@@ -1,3 +1,4 @@
+import { observeHostDiagnostic } from './host-error-normalisation'
 import {createHash} from 'node:crypto'
 import {messageQueueConfigurationKeys,messageQueuePolicyFromConfiguration,type RuntimeSql} from '@nuxt-layers/message-queue/server'
 import {resolveLocalTestSubject,requireLocalSessionMutation} from './local-test-subject'
@@ -9,9 +10,9 @@ export async function requireMqSubject(event:RequestEvent,mutation=false){
  setResponseHeader(event,'X-Content-Type-Options','nosniff')
  if(mutation)requireLocalSessionMutation(event)
  const principal=await resolveLocalTestSubject(event)
- if(!principal)throw createError({statusCode:401,statusMessage:'Local session required'})
+ if(!principal){await observeHostDiagnostic(event,'message-queue.access.required');throw createError({statusCode:401,statusMessage:'Local session required'})}
  const subject=mqSubject(principal.identityId,principal.assurance.authenticatedAt)
- if(!subject||mutation&&(subject.role!=='operator'||!subject.fresh))throw createError({statusCode:403,statusMessage:'Message Queue access denied'})
+ if(!subject||mutation&&(subject.role!=='operator'||!subject.fresh)){await observeHostDiagnostic(event,'message-queue.access.denied');throw createError({statusCode:403,statusMessage:'Message Queue access denied'})}
  return subject
 }
 export async function effectiveMqConfiguration(tenantId:string,onUnavailable?:(reason:string)=>void):Promise<MqSnapshot|null>{
@@ -44,3 +45,10 @@ export async function mqJson(event:RequestEvent,limit:number):Promise<Record<str
  return body as Record<string,unknown>
 }
 
+
+// Source observation of the documented host-facing provider outcome, not inferred private state.
+export async function observeMqOutcome<T>(event:RequestEvent,result:T):Promise<T>{
+ const state=(result as {state?:unknown}|null)?.state
+ if(state==='unavailable'||state==='unknown')await observeHostDiagnostic(event,'message-queue.provider.unavailable')
+ return result
+}

@@ -1,16 +1,14 @@
-import { reportHostDiagnostic, reportHostFailure } from '../utils/host-error-normalisation'
+import { hostHttpError } from '../utils/host-error-normalisation'
 import { createLocalTestSession, requireLocalSessionMutation } from '../utils/local-test-subject'
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
-  try { requireLocalSessionMutation(event) }
-  catch (error) { throw await reportHostFailure(event, error) }
+  requireLocalSessionMutation(event)
   if (!/^application\/json(?:\s*;|$)/i.test(getRequestHeader(event, 'content-type') ?? '')) {
-    throw await reportHostDiagnostic(event, 'session.json-required')
+    throw hostHttpError('session.json-required')
   }
   let body: { actor?: unknown } | null
   try { body = await readBody<{ actor?: unknown } | null>(event) }
-  catch (error) { throw await reportHostDiagnostic(event, 'session.invalid-body', error) }
-  try { return createLocalTestSession(event, body?.actor) }
-  catch (error) { throw await reportHostFailure(event, error) }
+  catch (error) { throw hostHttpError('session.invalid-body', error) }
+  return createLocalTestSession(event, body?.actor)
 })

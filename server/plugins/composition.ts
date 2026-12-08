@@ -1,4 +1,3 @@
-import { reportHostDiagnostic } from '../utils/host-error-normalisation'
 import { installationGroup, directory, tenants, governance, access } from '../utils/acceptance-fixtures'
 import { ownerPool } from '../utils/owner-connection'
 import { requireLocalTestToken, resolveLocalTestSubject } from '../utils/local-test-subject'
@@ -10,7 +9,6 @@ export default defineNitroPlugin(async nitro => {
   const { pool, schema, role } = ownerPool('runtime')
   pool.on('error', () => {
     console.error('Application test database connection lost')
-    void reportHostDiagnostic(null, 'configuration.database.unavailable', undefined, nitro).catch(() => {})
   })
   try {
     await composeConfiguration({ database: { dialect: 'postgres', pool, schema, runtimeRole: role },

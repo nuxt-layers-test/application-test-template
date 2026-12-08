@@ -1,4 +1,3 @@
-import { reportHostDiagnostic, reportHostFailure } from './host-error-normalisation'
 import {createHash} from 'node:crypto'
 import {messageQueueConfigurationKeys,messageQueuePolicyFromConfiguration,type RuntimeSql} from '@nuxt-layers/message-queue/server'
 import {resolveLocalTestSubject,requireLocalSessionMutation} from './local-test-subject'
@@ -8,11 +7,11 @@ type RequestEvent=Parameters<typeof getRequestHeader>[0]
 export async function requireMqSubject(event:RequestEvent,mutation=false){
  setResponseHeader(event,'Cache-Control','private, no-store')
  setResponseHeader(event,'X-Content-Type-Options','nosniff')
- if(mutation){try{requireLocalSessionMutation(event)}catch(error){throw await reportHostFailure(event,error)}}
+ if(mutation)requireLocalSessionMutation(event)
  const principal=await resolveLocalTestSubject(event)
- if(!principal){await reportHostDiagnostic(event,'message-queue.access.required');throw createError({statusCode:401,statusMessage:'Local session required'})}
+ if(!principal)throw createError({statusCode:401,statusMessage:'Local session required'})
  const subject=mqSubject(principal.identityId,principal.assurance.authenticatedAt)
- if(!subject||mutation&&(subject.role!=='operator'||!subject.fresh)){await reportHostDiagnostic(event,'message-queue.access.denied');throw createError({statusCode:403,statusMessage:'Message Queue access denied'})}
+ if(!subject||mutation&&(subject.role!=='operator'||!subject.fresh))throw createError({statusCode:403,statusMessage:'Message Queue access denied'})
  return subject
 }
 export async function effectiveMqConfiguration(tenantId:string,onUnavailable?:(reason:string)=>void):Promise<MqSnapshot|null>{
@@ -45,9 +44,3 @@ export async function mqJson(event:RequestEvent,limit:number):Promise<Record<str
  return body as Record<string,unknown>
 }
 
-/** Report only documented unavailable/unknown provider outcomes from the host boundary. */
-export async function observeMqOutcome<T>(event:RequestEvent,result:T):Promise<T>{
- const state=(result as {state?:unknown}|null)?.state
- if(state==='unavailable'||state==='unknown')await reportHostDiagnostic(event,'message-queue.provider.unavailable')
- return result
-}

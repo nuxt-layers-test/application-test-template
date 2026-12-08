@@ -28,5 +28,5 @@ export default defineNuxtConfig({
       },
     }],
   },
-  runtimeConfig: { themeManager: { mode: 'test' }, logging: { presentation: true, origin: 'http://localhost:3000' }, public: { temporalGatewayPresentation: true, loggingPresentation: true, loggingQueryDefaults: { tenantId: '', source: '', autoLoad: false } } },
+  runtimeConfig: { themeManager: { mode: 'test' }, logging: { presentation: true, origin: 'http://localhost:3000' }, public: { temporalGatewayPresentation: true, loggingPresentation: true, loggingSignIn: '/sign-in' } },
 })

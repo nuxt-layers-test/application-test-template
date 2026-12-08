@@ -126,12 +126,6 @@
           "path": "server/utils/host-logging.ts"
         },
         {
-          "path": "server/utils/logging-database.ts"
-        },
-        {
-          "path": "app/middleware/logging-presentation.ts"
-        },
-        {
           "path": "server/utils/logging-clock.ts"
         },
         {
@@ -161,15 +155,18 @@
           "match": "routeRules:"
         },
         {
-          "path": "app/composables/useI18n.ts"
-        },
-        {
           "path": "package.json",
           "match": "\"db:migrate:logging\":"
         },
         {
           "path": "app/components/TestAccountMenu.vue",
           "match": "to=\"/logging\""
+        },
+        {
+          "path": "server/utils/owner-connection.ts"
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts"
         }
       ]
     },

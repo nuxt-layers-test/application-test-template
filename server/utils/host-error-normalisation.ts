@@ -14,11 +14,19 @@ const policies = {
   'utc.assurance.unavailable': { status: 503, message: 'Current UTC assurance unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
   'clock.configuration.unavailable': { status: 503, message: 'Clock configuration unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
   'clock.sample.unavailable': { status: 503, message: 'Clock sample unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
+  'configuration.database.unavailable': { status: 503, message: 'Configuration database unavailable', category: 'unavailable', retry: 'conditional', outcome: 'unknown' },
+  'message-queue.access.required': { status: 401, message: 'Local session required', category: 'unauthenticated', retry: 'conditional', outcome: 'rejected' },
+  'message-queue.access.denied': { status: 403, message: 'Message Queue access denied', category: 'forbidden', retry: 'no', outcome: 'rejected' },
+  'message-queue.configuration.unavailable': { status: 503, message: 'Message Queue configuration unavailable', category: 'unavailable', retry: 'conditional', outcome: 'failed' },
+  'message-queue.provider.unavailable': { status: 503, message: 'Message Queue provider unavailable', category: 'unavailable', retry: 'conditional', outcome: 'unknown' },
+  'temporal.provider.unavailable': { status: 503, message: 'Temporal operations unavailable', category: 'unavailable', retry: 'conditional', outcome: 'unknown' },
+  'audit.access.required': { status: 401, message: 'Local session required', category: 'unauthenticated', retry: 'conditional', outcome: 'rejected' },
+  'audit.provider.unavailable': { status: 503, message: 'Audit operation unavailable', category: 'unavailable', retry: 'conditional', outcome: 'unknown' },
 } as const satisfies Record<string, ErrorPolicy>
 
 export type HostErrorCode = keyof typeof policies
 export const hostErrorCatalogue: Catalogue = {
-  schemaVersion: 1, source: 'application-test-template', revision: '2',
+  schemaVersion: 1, source: 'application-test-template', revision: '3',
   definitions: Object.entries(policies).map(([code, policy]) => ({
     inputCode: code, code, category: policy.category, messageKey: 'application.error.' + code,
     retry: policy.retry, severity: policy.status >= 500 ? 'error' : 'warning',

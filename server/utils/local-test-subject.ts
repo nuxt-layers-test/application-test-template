@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { hostHttpError } from './host-error-normalisation'
-import { actors, isInstallationAdministrator } from './acceptance-fixtures'
+import { actors, isInstallationAdministrator, tenantForIdentity } from './acceptance-fixtures'
 
 type RequestEvent = Parameters<typeof getRequestHeader>[0]
 type Actor = keyof typeof actors
@@ -68,6 +68,10 @@ export function requireLocalSessionMutation(event: RequestEvent) {
 
 export function createLocalTestSession(event: RequestEvent, actor: unknown) {
   requireLocalSessionMutation(event)
+  const token = getRequestHeader(event, 'x-configuration-test-token')
+  if (!token || !/^[a-f0-9]{64}$/.test(token) || !timingSafeEqual(Buffer.from(token), Buffer.from(requireLocalTestToken()))) {
+    throw hostHttpError('session.invalid-credentials')
+  }
   if (!isActor(actor)) throw hostHttpError('session.invalid-identity')
   const now = Date.now()
   for (const [id, session] of sessions) if (session.expiresAt <= now) sessions.delete(id)
@@ -94,6 +98,14 @@ export async function resolveLocalTestSubject(event: unknown) {
   if (!session) return null
   // Synthetic assurance only; the real IAM integration must replace this host adapter.
   return { identityId: actors[session.actor], kind: 'person' as const, assurance: { level: 'aal2' as const, phishingResistant: true, authenticatedAt: session.authenticatedAt } }
+}
+
+/** Common synthetic scoped caller provider, shared by independent public contracts. */
+export async function resolveLocalScopedCaller(event: RequestEvent) {
+  const session = resolveLocalTestSession(event)
+  const subjectId = session ? actors[session.actor] : null
+  const tenantId = tenantForIdentity(subjectId)
+  return session && subjectId && tenantId ? { tenantId, subjectId, assurance: { synthetic: true, authenticatedAt: session.authenticatedAt } } : null
 }
 
 /** Explicit host-operation authority for future local capability integrations. */

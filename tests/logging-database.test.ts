@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createPostgresDiagnosticStore } from '@nuxt-layers/logging/postgres'
-import { loggingPool } from '../server/utils/logging-database'
+import { ownerPool } from '../server/utils/owner-connection'
 test('real Docker PostgreSQL uses the scoped runtime role and denies unscoped and cross-owner access', async () => {
-  const pool = loggingPool()
+  const { pool } = ownerPool('runtime', 'logging')
   try {
     await createPostgresDiagnosticStore(pool)
     const client = await pool.connect()

@@ -1,30 +1,33 @@
-import { provideLogging, closeLogging } from '@nuxt-layers/logging/nuxt/server'
-import { createPostgresDiagnosticStore } from '@nuxt-layers/logging/postgres'
-import { loggingPool } from '../utils/logging-database'
-import { loggingCaller, loggingProducer, loggingDecision } from '../utils/host-logging'
-import { loggingClock } from '../utils/logging-clock'
-import { hostErrorCatalogue } from '../utils/host-error-normalisation'
-import { loggingSource } from '../../shared/logging-scope'
+import { composeLogging, publishNormalisedDiagnostic } from '@nuxt-layers/logging/nuxt/server'
+import type { Caller, Producer, AccessResource } from '@nuxt-layers/logging'
+import { ownerPool } from '../utils/owner-connection'
+import { actors, installationTenant, tenantForIdentity } from '../utils/acceptance-fixtures'
+import { resolveLocalScopedCaller } from '../utils/local-test-subject'
+import { technicalClock } from '../utils/desktop-utc-reading'
+import { hostErrorCatalogue, hostDiagnosticOutput } from '../utils/host-error-normalisation'
 
-export default defineNitroPlugin(async app => {
-  if (process.env.NODE_ENV !== 'development') throw new Error('Local Logging composition is development-only.')
-  const pool = loggingPool()
-  pool.on('error', () => console.error('Logging database connection lost'))
-  try {
-    const store = await createPostgresDiagnosticStore(pool)
-    const service = provideLogging(app, {
-      diagnosticStore: store, resolveCaller: loggingCaller, resolveProducer: loggingProducer,
-      decide: loggingDecision, now: loggingClock,
-      // Local destination acknowledges only read-back of the already committed diagnostic.
-      // No extra copy, external sink or independent evidence custody is claimed.
-      localSink: { async write(record) {
-        const persisted = await store.retentionRecord({ tenantId: record.tenantId, source: record.source, id: record.id })
-        return persisted?.id === record.id ? 'delivered' : 'refused'
-      } },
-      rules: hostErrorCatalogue.definitions.map(definition => ({ source: loggingSource, code: definition.code, attributes: [], purpose: 'technical-diagnostics' })),
-      policyRevision: 'application-test-logging-v1', retentionMs: 86400000, capacity: 10000, // Same bounded shared development store as logging-test.
-      // No simulated legal, Privacy, Audit, policy-change or recovery authority.
-    })
-    app.hooks.hook('close', async () => { try { await service.shutdown() } finally { closeLogging(app); await pool.end() } })
-  } catch (error) { await pool.end(); throw error }
+export default defineNitroPlugin(async app=>{
+  if(process.env.NODE_ENV!=='development')throw Error('Synthetic local host only')
+  const {pool}=ownerPool('runtime','logging')
+  pool.on('error',()=>console.error('Logging database connection lost'))
+  const source=hostErrorCatalogue.source
+  const installation:Producer=Object.freeze({tenantId:installationTenant,subjectId:null,assurance:null,source})
+  await composeLogging(app,{
+    pool,release:()=>pool.end(),
+    resolveCaller:resolveLocalScopedCaller,now:technicalClock,
+    policyRevision:'application-test-logging-v1',retentionMs:86400000,capacity:10000,
+    normalisedSources:[{catalogue:hostErrorCatalogue,resolve:async event=>{
+      const origin=event&&getRequestHeader(event,'origin')
+      const caller=!event||origin&&origin!=='http://localhost:3000'?null:await resolveLocalScopedCaller(event)
+      return caller?{...caller,source}:installation
+    }}],
+    decide:async(caller:Caller,action:string,resource:AccessResource)=>{
+      const scoped=resource.source===source&&resource.tenantId===caller.tenantId
+      const read=['logging.read','logging.delivery.read','logging.health.read','logging.health.scope.read','logging.policy.read'].includes(action)
+      const allowed=scoped&&(caller===installation?action==='logging.submit':tenantForIdentity(caller.subjectId)===caller.tenantId&&(action==='logging.submit'||read&&(caller.subjectId!==actors.reader||action==='logging.read')))
+      return {allowed,reason:allowed?'synthetic-scoped-access':'denied'}
+    },
+  })
+  const disconnect=hostDiagnosticOutput.connect(app,(event,projection,time)=>publishNormalisedDiagnostic(app,source,event,projection,time))
+  app.hooks.hook('close',()=>disconnect())
 })

@@ -116,56 +116,6 @@
       ]
     },
     {
-      "name": "logging",
-      "complete": false,
-      "entries": [
-        {
-          "path": "server/plugins/logging.ts"
-        },
-        {
-          "path": "server/utils/host-logging.ts"
-        },
-        {
-          "path": "server/utils/logging-database.ts"
-        },
-        {
-          "path": "server/middleware/logging-boundary.ts"
-        },
-        {
-          "path": "app/middleware/logging-presentation.ts"
-        },
-        {
-          "path": "server/utils/logging-clock.ts"
-        },
-        {
-          "path": "shared/logging-scope.ts"
-        },
-        {
-          "path": "scripts/migrate-logging.mjs"
-        },
-        {
-          "path": "package.json",
-          "match": "\"@nuxt-layers/logging\":"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "extends: ["
-        },
-        {
-          "path": "app/assets/css/capabilities.css",
-          "match": "@nuxt-layers/logging"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "runtimeConfig:"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "routeRules:"
-        }
-      ]
-    },
-    {
       "name": "message-queue",
       "complete": false,
       "entries": [
@@ -292,6 +242,465 @@
         {
           "path": "nuxt.config.ts",
           "match": "routeRules:"
+        }
+      ]
+    },
+    {
+      "name": "logging",
+      "complete": false,
+      "entries": [
+        {
+          "path": "server/plugins/logging.ts"
+        },
+        {
+          "path": "scripts/migrate-logging.mjs"
+        },
+        {
+          "path": "server/utils/owner-connection.ts"
+        },
+        {
+          "path": "package.json",
+          "match": "\"@nuxt-layers/logging\":"
+        },
+        {
+          "path": "package.json",
+          "match": "\"db:migrate:logging\":"
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "extends: ["
+        },
+        {
+          "path": "nuxt.config.ts",
+          "match": "runtimeConfig:"
+        },
+        {
+          "path": "app/assets/css/capabilities.css",
+          "match": "@nuxt-layers/logging"
+        },
+        {
+          "path": "app/components/TestAccountMenu.vue",
+          "match": "to=\"/logging\""
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc.ts",
+          "range": [
+            60,
+            67
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/desktop-utc-reading.ts",
+          "range": [
+            28,
+            32
+          ]
+        },
+        {
+          "path": "server/plugins/composition.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/plugins/composition.ts",
+          "range": [
+            13,
+            13
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.post.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.delete.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/local-test-session.delete.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/utc-now.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/utc-now.get.ts",
+          "range": [
+            6,
+            6
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            6,
+            6
+          ]
+        },
+        {
+          "path": "server/api/utc-evidence.get.ts",
+          "range": [
+            12,
+            12
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/clock-sample.get.ts",
+          "range": [
+            17,
+            17
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            12,
+            12
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            22,
+            22
+          ]
+        },
+        {
+          "path": "server/api/temporal-operations.get.ts",
+          "range": [
+            23,
+            23
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            5,
+            5
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            18,
+            18
+          ]
+        },
+        {
+          "path": "server/api/audit-operation.post.ts",
+          "range": [
+            20,
+            20
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            13,
+            13
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            15,
+            15
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            50,
+            50
+          ]
+        },
+        {
+          "path": "server/utils/message-queue-http.ts",
+          "range": [
+            52,
+            52
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            5,
+            5
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            12,
+            12
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            14,
+            14
+          ]
+        },
+        {
+          "path": "server/api/message-queue/configuration.post.ts",
+          "range": [
+            25,
+            25
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            5,
+            5
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            10,
+            10
+          ]
+        },
+        {
+          "path": "server/api/message-queue/control.post.ts",
+          "range": [
+            11,
+            11
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/message-queue/history.get.ts",
+          "range": [
+            9,
+            9
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            4,
+            4
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            7,
+            7
+          ]
+        },
+        {
+          "path": "server/api/message-queue/export.post.ts",
+          "range": [
+            8,
+            8
+          ]
+        },
+        {
+          "path": "server/api/message-queue/session.get.ts",
+          "range": [
+            1,
+            1
+          ]
+        },
+        {
+          "path": "server/api/message-queue/session.get.ts",
+          "range": [
+            3,
+            3
+          ]
+        },
+        {
+          "path": "server/utils/acceptance-fixtures.ts",
+          "match": "export const tenantForIdentity"
+        },
+        {
+          "path": "server/utils/local-test-subject.ts",
+          "range": [
+            104,
+            109
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "server/utils/host-error-normalisation.ts",
+          "range": [
+            57,
+            71
+          ]
+        },
+        {
+          "path": "server/utils/source-diagnostic-output.ts"
         }
       ]
     }

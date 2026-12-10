@@ -6,7 +6,7 @@ const origin='http://localhost:3000'
 const send=(path,options={})=>fetch(origin+path,{...options,signal:AbortSignal.timeout(20000)})
 const session='/api/local-test-session', endpoint='/api/temporal-operations'
 async function login(actor){
-  const r=await send(session,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({actor})})
+  const r=await send(session,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','x-configuration-test-token':process.env.APPLICATION_TEST_TOKEN},body:JSON.stringify({actor})})
   assert.equal(r.status,200)
   const cookie=r.headers.get('set-cookie')?.split(';')[0];assert(cookie);return cookie
 }

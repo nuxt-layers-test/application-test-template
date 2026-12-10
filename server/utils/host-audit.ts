@@ -2,24 +2,20 @@ import {createAudit} from '@nuxt-layers/audit'
 import type {Action,Caller,Producer,Resource} from '@nuxt-layers/audit'
 import {createAuditOperator} from '@nuxt-layers/audit/operator-server'
 import {auditPool} from './audit-database.mjs'
-import {actors} from './acceptance-fixtures'
-import {resolveLocalTestSession} from './local-test-subject'
-import {loggingTenant} from '../../shared/logging-scope'
+import {actors,tenantForIdentity} from './acceptance-fixtures'
+import {resolveLocalScopedCaller} from './local-test-subject'
 import {qualifiedClock} from './desktop-utc-reading'
 type Event=Parameters<typeof getRequestHeader>[0]
 export const auditSource='application-test-template'
 const producers=new WeakMap<Event,Producer>()
-export async function auditCaller(event:Event):Promise<Caller|null>{
- const session=resolveLocalTestSession(event),tenantId=loggingTenant(session?.actor)
- return session&&tenantId?{tenantId,subjectId:actors[session.actor],assurance:{synthetic:true,authenticatedAt:session.authenticatedAt}}:null
-}
+export const auditCaller=resolveLocalScopedCaller
 const actorOf=(caller:Caller)=>Object.keys(actors).find(k=>actors[k as keyof typeof actors]===caller.subjectId)
 const reads=new Set<Action>(['audit.health','audit.query','audit.detail','audit.resource.query','audit.verify','audit.coverage','audit.catalogue','audit.review.read','audit.exchange.read','audit.anchor.verify'])
 const controls=new Set<Action>(['audit.submit','audit.review','audit.preserve','audit.checkpoint','audit.export','audit.attest'])
 export const auditManager=(actor:string|undefined)=>!!actor&&['admin','alice','bob','outsider'].includes(actor)
 async function decide(caller:Caller,action:Action,resource:Resource){
  const actor=actorOf(caller),source=resource.type==='audit.stream'?resource.id:resource.source
- const scoped=!!actor&&loggingTenant(actor)===caller.tenantId&&resource.tenantId===caller.tenantId&&source===auditSource
+ const scoped=!!actor&&tenantForIdentity(caller.subjectId)===caller.tenantId&&resource.tenantId===caller.tenantId&&source===auditSource
  const allowed=scoped&&(reads.has(action)||auditManager(actor)&&controls.has(action))
  return {allowed,reason:allowed?'synthetic-scoped-access':'denied'}
 }

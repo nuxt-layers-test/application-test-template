@@ -116,56 +116,6 @@
       ]
     },
     {
-      "name": "logging",
-      "complete": false,
-      "entries": [
-        {
-          "path": "server/plugins/logging.ts"
-        },
-        {
-          "path": "server/utils/host-logging.ts"
-        },
-        {
-          "path": "server/utils/logging-database.ts"
-        },
-        {
-          "path": "server/middleware/logging-boundary.ts"
-        },
-        {
-          "path": "app/middleware/logging-presentation.ts"
-        },
-        {
-          "path": "server/utils/logging-clock.ts"
-        },
-        {
-          "path": "shared/logging-scope.ts"
-        },
-        {
-          "path": "scripts/migrate-logging.mjs"
-        },
-        {
-          "path": "package.json",
-          "match": "\"@nuxt-layers/logging\":"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "extends: ["
-        },
-        {
-          "path": "app/assets/css/capabilities.css",
-          "match": "@nuxt-layers/logging"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "runtimeConfig:"
-        },
-        {
-          "path": "nuxt.config.ts",
-          "match": "routeRules:"
-        }
-      ]
-    },
-    {
       "name": "message-queue",
       "complete": false,
       "entries": [

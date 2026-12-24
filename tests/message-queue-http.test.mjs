@@ -3,7 +3,7 @@ import test from 'node:test'
 const origin='http://localhost:3000',base=origin+'/api/message-queue/'
 const send=(path,options={})=>fetch(base+path,{...options,signal:AbortSignal.timeout(20000)})
 async function login(actor){
- const response=await fetch(origin+'/api/local-test-session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({actor})})
+ const response=await fetch(origin+'/api/local-test-session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','x-configuration-test-token':process.env.APPLICATION_TEST_TOKEN},body:JSON.stringify({actor})})
  assert.equal(response.status,200)
  const cookie=response.headers.get('set-cookie')?.split(';')[0];assert.ok(cookie);return cookie
 }

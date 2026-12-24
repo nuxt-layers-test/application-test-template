@@ -3,19 +3,14 @@ import type {Action,Caller,Producer,Resource} from '@nuxt-layers/audit'
 import {createAuditOperator} from '@nuxt-layers/audit/operator-server'
 import {auditPool} from './audit-database.mjs'
 import {actors,tenantForIdentity} from './acceptance-fixtures'
-import {resolveLocalTestSession} from './local-test-subject'
+import {resolveLocalScopedCaller} from './local-test-subject'
 import {qualifiedClock} from './desktop-utc-reading'
 type Event=Parameters<typeof getRequestHeader>[0]
 export const auditSource='application-test-template'
 const auditPurpose='acceptance'
 // Application-owned synthetic directory facts are the tenant authority, not Logging.
 const producers=new WeakMap<Event,Producer>()
-export async function auditCaller(event:Event):Promise<Caller|null>{
- const session=resolveLocalTestSession(event)
- if(!session)return null
- const subjectId=actors[session.actor],tenantId=tenantForIdentity(subjectId)
- return tenantId?{tenantId,subjectId,assurance:{synthetic:true,authenticatedAt:session.authenticatedAt}}:null
-}
+export const auditCaller=resolveLocalScopedCaller
 const actorOf=(caller:Caller)=>Object.keys(actors).find(k=>actors[k as keyof typeof actors]===caller.subjectId)
 const reads=new Set<Action>(['audit.health','audit.query','audit.detail','audit.resource.query','audit.verify','audit.coverage','audit.catalogue','audit.review.read','audit.exchange.read','audit.anchor.verify'])
 const controls=new Set<Action>(['audit.submit','audit.review','audit.preserve','audit.checkpoint','audit.export','audit.attest'])

@@ -4,7 +4,7 @@ import test from 'node:test'
 import {chromium} from 'playwright'
 const origin='http://localhost:3000'
 async function login(context,actor){
- const r=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin},data:{actor}});assert.equal(r.status(),200)
+ const r=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin,'x-configuration-test-token':process.env.APPLICATION_TEST_TOKEN},data:{actor}});assert.equal(r.status(),200)
 }
 test('operator reaches artefact-owned Message Queue from Monitoring; reader cannot control or export',{timeout:90000},async()=>{
  const browser=await chromium.launch({channel:'msedge'})

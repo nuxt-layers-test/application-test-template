@@ -2,7 +2,6 @@
 @import '@nuxt-layers/configuration/tailwind.css';
 @import '@nuxt-layers/ui/tailwind.css';
 @source '../../../node_modules/@nuxt-layers/clock/app';
-@source '../../../node_modules/@nuxt-layers/logging/app';
 @source '../../../node_modules/@nuxt-layers/message-queue/app';
 @source '../../../node_modules/@nuxt-layers/temporal-gateway/app';
 @source '../../../node_modules/@nuxt-layers/audit/app';

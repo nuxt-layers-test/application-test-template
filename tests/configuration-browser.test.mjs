@@ -9,7 +9,7 @@ const settings = origin + '/configuration?scope=group&groupId=' + group
 
 async function login(context, actor) {
   const response = await context.request.post(origin + '/api/local-test-session', {
-    headers: { Origin: origin }, data: { actor },
+    headers: { Origin: origin, 'x-configuration-test-token': process.env.APPLICATION_TEST_TOKEN }, data: { actor },
   })
   assert.equal(response.status(), 200)
 }

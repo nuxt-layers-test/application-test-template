@@ -102,7 +102,7 @@ test('functional navigation uses outline icons in both colour modes', { timeout:
       const context = await browser.newContext({ colorScheme: mode, viewport: { width: 1280, height: 900 } })
       try {
         await context.addCookies([{ name: 'test-colour-mode', value: mode, url: origin }])
-        const session = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor: 'admin' } })
+        const session = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin, 'x-configuration-test-token': token }, data: { actor: 'admin' } })
         assert.equal(session.status(), 200)
         const page = await context.newPage()
         await page.goto(origin + '/admin')
@@ -153,7 +153,7 @@ test('ordinary Clock GUI works for all local viewers without exposing privileged
       try {
         const page = await context.newPage()
         if (actor) {
-          const response = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin }, data: { actor } })
+          const response = await context.request.post(origin + '/api/local-test-session', { headers: { Origin: origin, 'x-configuration-test-token': token }, data: { actor } })
           assert.equal(response.status(), 200)
         }
         await page.goto(origin + '/clock')
@@ -227,15 +227,14 @@ test('workspace navigation separates planned business areas from account facilit
       assert.ok(await element.evaluate(el => el.classList.contains('bg-fill-base-selected')))
     }
     await panel.getByRole('button', { name: 'Monitoring', exact: true }).click()
-    // Logging is integrated and available only to signed-in test identities.
-    // The separate Logging browser suite verifies the authenticated navigation journey.
     assert.equal(await panel.getByRole('button', { name: 'Logging Planned', exact: true }).count(), 0)
     assert.equal(await panel.getByRole('link', { name: 'Logging', exact: true }).count(), 0)
-    for (const name of ['Audit', 'Observability']) {
-      const item = panel.getByRole('button', { name: name + ' Planned', exact: true })
-      assert.ok(await item.isVisible())
-      assert.ok(await item.isDisabled())
-    }
+    // Audit is integrated, not planned; guests must not receive its navigation link.
+    assert.equal(await panel.getByRole('button', { name: 'Audit Planned', exact: true }).count(), 0)
+    assert.equal(await panel.getByRole('link', { name: 'Audit', exact: true }).count(), 0)
+    const observability = panel.getByRole('button', { name: 'Observability Planned', exact: true })
+    await observability.waitFor({ state: 'visible' })
+    assert.ok(await observability.isDisabled())
     assert.ok(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible())
     await panel.getByRole('button', { name: 'Test and Development', exact: true }).click()
     assert.equal(await panel.getByRole('link', { name: 'Clock', exact: true }).isVisible(), false)

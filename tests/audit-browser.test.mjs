@@ -10,7 +10,7 @@ test('Audit workspace through Monitoring, real evidence, modes and responsive re
  try{for(const colorScheme of ['light','dark']){
   const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme})
   try{
-   const login=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin},data:{actor:'alice'}});assert.equal(login.status(),200)
+   const login=await context.request.post(origin+'/api/local-test-session',{headers:{Origin:origin,'x-configuration-test-token':token},data:{actor:'alice'}});assert.equal(login.status(),200)
    const page=await context.newPage();await page.goto(origin+'/admin')
    await page.getByRole('button',{name:'Account and settings'}).and(page.locator('[title="alice"]')).click()
    await page.getByRole('button',{name:'Monitoring',exact:true}).click()

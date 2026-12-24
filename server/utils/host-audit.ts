@@ -7,6 +7,8 @@ import {resolveLocalScopedCaller} from './local-test-subject'
 import {qualifiedClock} from './desktop-utc-reading'
 type Event=Parameters<typeof getRequestHeader>[0]
 export const auditSource='application-test-template'
+const auditPurpose='acceptance'
+// Application-owned synthetic directory facts are the tenant authority, not Logging.
 const producers=new WeakMap<Event,Producer>()
 export const auditCaller=resolveLocalScopedCaller
 const actorOf=(caller:Caller)=>Object.keys(actors).find(k=>actors[k as keyof typeof actors]===caller.subjectId)
@@ -15,7 +17,7 @@ const controls=new Set<Action>(['audit.submit','audit.review','audit.preserve','
 export const auditManager=(actor:string|undefined)=>!!actor&&['admin','alice','bob','outsider'].includes(actor)
 async function decide(caller:Caller,action:Action,resource:Resource){
  const actor=actorOf(caller),source=resource.type==='audit.stream'?resource.id:resource.source
- const scoped=!!actor&&tenantForIdentity(caller.subjectId)===caller.tenantId&&resource.tenantId===caller.tenantId&&source===auditSource
+ const scoped=!!actor&&tenantForIdentity(caller.subjectId)===caller.tenantId&&resource.tenantId===caller.tenantId&&source===auditSource&&(resource.purpose===undefined||resource.purpose===auditPurpose)
  const allowed=scoped&&(reads.has(action)||auditManager(actor)&&controls.has(action))
  return {allowed,reason:allowed?'synthetic-scoped-access':'denied'}
 }
@@ -34,7 +36,7 @@ export function hostAudit(){
 export function auditOperator(){
  return createAuditOperator({audit:hostAudit(),allow:async(event,{input,mode})=>{
   const caller=await auditCaller(event)
-  return !!caller&&input.source===auditSource&&(mode==='read'||auditManager(actorOf(caller)))
+  return !!caller&&input.source===auditSource&&(!('purpose' in input)||input.purpose===auditPurpose)&&(mode==='read'||auditManager(actorOf(caller)))
  }})
 }
 export async function submitAuditFixture(event:Event){
